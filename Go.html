@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>和 AI 下一盘围棋 · 于舒瑄 · AI 小实验</title>
+<style>
+:root{
+  --blue:#2f6fed; --blue-deep:#1f4fbd; --blue-light:#eaf1ff;
+  --orange:#ef7d32; --orange-light:#fff2e5;
+  --text:#1f2733; --gray:#5b6472; --line:#e2e9f6;
+  --bg:#f7f9fe; --card:#fff;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;color:var(--text);line-height:1.8;background:var(--bg)}
+a{color:inherit}
+@keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.wrap{max-width:1000px;margin:0 auto;padding:0 22px}
+.topbar{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.topbar .wrap{display:flex;align-items:center;justify-content:space-between;height:56px}
+.brand{font-size:.95rem;font-weight:600;letter-spacing:1px}
+.brand span{color:var(--blue)}
+.nav a{font-size:.88rem;text-decoration:none;color:var(--gray);margin-left:22px;transition:color .25s}
+.nav a:hover,.nav a.on{color:var(--blue)}
+.nav a.on{font-weight:600}
+.hero{background:linear-gradient(180deg,var(--blue-light),#fff);padding:52px 0 44px;animation:fade .8s ease both}
+.kicker{display:inline-block;background:#fff;border:1px solid #cfdeff;color:var(--blue-deep);border-radius:20px;padding:3px 14px;font-size:.82rem;letter-spacing:1px}
+h1{font-size:2.15rem;line-height:1.35;margin:16px 0 12px;letter-spacing:1px}
+.lead{color:var(--gray);max-width:760px;font-size:1rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.chip{background:#fff;border:1px solid #d9e5ff;border-radius:8px;padding:4px 11px;font-size:.82rem;color:var(--blue-deep);font-family:Consolas,Monaco,monospace}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.btn{display:inline-block;background:var(--blue);color:#fff;text-decoration:none;border:0;border-radius:9px;padding:10px 20px;font-size:.9rem;cursor:pointer;transition:all .25s;font-family:inherit}
+.btn:hover{background:var(--blue-deep);transform:translateY(-2px);box-shadow:0 8px 18px rgba(47,111,237,.22)}
+.btn.ghost{background:#fff;color:var(--blue-deep);border:1px solid #cfdeff}
+.btn.ghost:hover{background:var(--blue-light)}
+.btn.sm{padding:7px 12px;font-size:.82rem}
+.btn.on{background:var(--blue-deep)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+main{padding:12px 0 48px}
+section{padding-top:42px;animation:fade .7s ease both}
+.sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:8px}
+.sec-no{font-family:Consolas,Monaco,monospace;color:var(--blue);font-size:.9rem;letter-spacing:2px}
+h2{font-size:1.35rem;padding-left:12px;border-left:4px solid var(--blue);line-height:1.4}
+h3{font-size:1.02rem;margin-bottom:8px}
+.sec-desc{color:var(--gray);font-size:.94rem;margin:10px 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card,.grid2>*,.grid3>*,.board-box{min-width:0}
+.muted{color:var(--gray);font-size:.88rem}
+ul{padding-left:20px;font-size:.92rem;color:var(--gray)}
+li{margin-bottom:7px}
+li b{color:var(--text)}
+.note{border-left:3px solid var(--orange);background:var(--orange-light);border-radius:0 8px 8px 0;padding:10px 14px;font-size:.88rem;color:#7a4a1c;margin-top:14px}
+.board-box{width:100%;display:flex;justify-content:center}
+canvas#board{max-width:100%;height:auto;border-radius:10px;box-shadow:0 8px 22px rgba(60,44,20,.16);cursor:pointer;touch-action:manipulation}
+.status{background:var(--blue-light);border-radius:9px;padding:11px 14px;font-size:.89rem;color:#173a83;margin:14px 0;min-height:58px}
+.status b{color:var(--blue-deep)}
+.ctrl-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.mini-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.stat{background:#fafbff;border:1px solid var(--line);border-radius:9px;padding:7px 9px;font-size:.78rem;color:var(--gray);text-align:center}
+.stat b{display:block;color:var(--text);font-size:1.05rem;font-family:Consolas,Monaco,monospace}
+.moves{font-family:Consolas,Monaco,monospace;font-size:.8rem;line-height:1.9;max-height:168px;overflow:auto;background:#fafbff;border:1px solid var(--line);border-radius:9px;padding:9px 11px;color:#45536a}
+.moves span{color:var(--gray)}
+.summary{display:none;margin-top:18px;border:1px solid #cfdeff;border-radius:12px;padding:20px;background:#fff}
+.summary.show{display:block}
+.result{font-size:1.4rem;font-weight:600;color:var(--blue-deep);margin-bottom:4px}
+.sum-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+.review{background:var(--blue-light);border-radius:9px;padding:12px 14px;font-size:.9rem;color:#173a83;margin-top:12px}
+.key-list{font-size:.88rem;color:var(--gray);padding-left:20px;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:12px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--gray);font-weight:600;background:#fafbff;font-size:.82rem}
+tr:last-child td{border-bottom:0}
+.note-line{font-size:.86rem;color:var(--gray);margin-top:10px}
+footer{background:var(--blue-light);text-align:center;padding:30px 20px;font-size:.88rem;color:var(--gray)}
+@media(max-width:760px){
+  .grid2,.grid3{grid-template-columns:1fr}
+  .hero{padding:40px 0 34px}
+  h1{font-size:1.7rem}
+  .mini-grid,.sum-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .brand{font-size:.84rem}
+  .nav a{margin-left:12px;font-size:.82rem}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap">
+    <div class="brand">于舒瑄 <span>·</span> 我用 AI 做了什么</div>
+    <nav class="nav">
+      <a href="index.html">首页</a>
+      <a href="MLP.html">第二次作业</a>
+      <a href="#top" class="on">和 AI 下围棋</a>
+    </nav>
+  </div>
+</div>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <span class="kicker">AI 小实验 · 人机对弈</span>
+    <h1>和 AI 下一盘围棋</h1>
+    <p class="lead">一个跑在浏览器里的小棋室：9 路棋盘，你执黑先走，AI 执白应对。没有服务器、不用登录，落子、提子、终局计算都在这一个页面里完成。下棋途中会有几句小提示，下完一盘还有复盘。</p>
+    <div class="chips">
+      <span class="chip">9 路棋盘</span><span class="chip">你执黑 · AI 执白</span>
+      <span class="chip">三档难度</span><span class="chip">对局提示</span><span class="chip">终局总结</span>
+    </div>
+    <div class="btns">
+      <a class="btn" href="#game">开始对局</a>
+      <a class="btn ghost" href="#how">看看怎么下的</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="how">
+    <div class="sec-head"><span class="sec-no">01</span><h2>规则与 AI 的思路</h2></div>
+    <p class="sec-desc">棋不复杂，但每一步都按真规则走：棋子靠「气」存活，没气的棋子会被提掉，不能自杀，也不能马上把劫提回来。</p>
+    <div class="grid3">
+      <div class="card">
+        <h3>怎么算赢</h3>
+        <p class="muted">双方连续停一手，对局结束。用简化的中国规则数子：棋子数 + 围住的空点，黑棋贴 6.5 目。终局面板会把明细列出来。</p>
+      </div>
+      <div class="card">
+        <h3>AI 怎么想</h3>
+        <p class="muted">入门档偏随机；进阶档先给「气、提子、连棋」打分挑出好点，再做几轮随机对局模拟；挑战档模拟的轮数更多，选赢面更高的点。</p>
+      </div>
+      <div class="card">
+        <h3>提示多不多</h3>
+        <p class="muted">每手之后状态栏给一句形势提醒；想要具体建议，点「给我一点提示」，我会标出一个点并说明为什么。提示次数会记在总结里。</p>
+      </div>
+    </div>
+    <div class="note">这是一盘练习棋：终局按简化数子估算，没有死子标记功能。若还有明显死棋，建议先把它提掉再停一手，结果会更准。</div>
+  </section>
+
+  <section id="game">
+    <div class="sec-head"><span class="sec-no">02</span><h2>对局棋盘</h2></div>
+    <p class="sec-desc">选好难度就可以落子了。点棋盘交叉点下棋；「停一手」跳过；「悔棋」退回你上一次落子之前。</p>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="board-box" id="boardBox"><canvas id="board" width="520" height="520" aria-label="九路围棋盘，点击交叉点落子"></canvas></div>
+        <div class="status" id="status">正在准备棋盘…</div>
+        <div class="ctrl-row">
+          <button class="btn sm ghost" id="hintBtn">给我一点提示</button>
+          <button class="btn sm ghost" id="passBtn">停一手</button>
+          <button class="btn sm ghost" id="undoBtn">悔棋</button>
+          <button class="btn sm ghost" id="endBtn">结束并总结</button>
+          <button class="btn sm ghost" id="restartBtn">重新开局</button>
+        </div>
+        <p class="note-line">蓝色虚线圈是提示位置，小圆点标出最后一手。</p>
+      </div>
+
+      <div class="card">
+        <h3>难度</h3>
+        <div class="ctrl-row" id="diffRow">
+          <button class="btn sm ghost" data-diff="easy">入门</button>
+          <button class="btn sm on" data-diff="normal">进阶</button>
+          <button class="btn sm ghost" data-diff="hard">挑战</button>
+        </div>
+        <p class="note-line" id="diffDesc">进阶：按气、提子、打吃和连接评分，稳定但不算深。</p>
+
+        <div class="mini-grid">
+          <div class="stat">手数<b id="mMoves">0</b></div>
+          <div class="stat">你提子<b id="mCapB">0</b></div>
+          <div class="stat">AI 提子<b id="mCapW">0</b></div>
+          <div class="stat">提示<b id="mHints">0</b></div>
+        </div>
+
+        <h3>棋谱</h3>
+        <div class="moves" id="moves"><span>对局开始后，这里会记下每一手。</span></div>
+        <div class="ctrl-row">
+          <button class="btn sm" id="toTopBtn">回到棋盘</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="summary" id="summary">
+      <div class="result" id="sumResult">对局结束</div>
+      <p class="muted" id="sumMeta"></p>
+      <div class="sum-grid">
+        <div class="stat">总手数<b id="sumMoves">0</b></div>
+        <div class="stat">你提子<b id="sumCapB">0</b></div>
+        <div class="stat">AI 提子<b id="sumCapW">0</b></div>
+        <div class="stat">用时<b id="sumTime">0:00</b></div>
+      </div>
+      <table>
+        <tr><th>数子明细</th><th>黑（你）</th><th>白（AI）</th></tr>
+        <tr><td>盘上棋子</td><td id="sumStonesB">0</td><td id="sumStonesW">0</td></tr>
+        <tr><td>围住的空点</td><td id="sumTerrB">0</td><td id="sumTerrW">0</td></tr>
+        <tr><td>贴目</td><td>0</td><td>6.5</td></tr>
+        <tr><td><b>合计</b></td><td id="sumTotalB">0</td><td id="sumTotalW">0</td></tr>
+      </table>
+      <h3 style="margin-top:16px">关键节点</h3>
+      <ul class="key-list" id="sumKeys"><li>这盘没有出现提子或打吃。</li></ul>
+      <div class="review" id="sumReview"></div>
+      <div class="ctrl-row"><button class="btn" id="againBtn">再下一盘</button></div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="sec-head"><span class="sec-no">03</span><h2>写在最后</h2></div>
+    <div class="card">
+      <ul>
+        <li><b>规则是真的：</b>气、提子、禁自杀、简单劫都按围棋规则实现，不是随机摆子。</li>
+        <li><b>AI 不联网：</b>所有计算都在浏览器本地完成，点「挑战」也只是多算几步随机模拟。</li>
+        <li><b>提示只是辅助：</b>状态栏那句话只提醒明显的事，比如哪块棋快没气了；建议点需要你自己判断要不要听。</li>
+        <li><b>复盘看过程：</b>总结里除了胜负，还会记下提子和打吃发生在第几手，方便回看是哪一步开始被动。</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p><a href="index.html">返回首页</a> · <a href="#top">回到顶部</a> · QQ：2940887141</p>
+  <p style="margin-top:6px">© 2026 于舒瑄 · AI 小实验 · 和 AI 下一盘围棋</p>
+</footer>
+
+<script>
+"use strict";
+/* ============ 棋盘与规则 ============ */
+var N=9, SIZE=N*N, EMPTY=0, BLACK=1, WHITE=2, KOMI=6.5;
+var DIFF_NAME={easy:"入门",normal:"进阶",hard:"挑战"};
+var DIFF_DESC={
+  easy:"入门：大多数时候随机落子，偶尔挑一手能吃子的点。",
+  normal:"进阶：先按气、提子等挑几个好点，各做 4 轮随机对局模拟，稳当但不算深。",
+  hard:"挑战：候选点更多、每点模拟 6 轮，选赢面更高的落点。"
+};
+var NEIGH=[],DIAG=[],STAR=[2*N+2,2*N+6,4*N+4,6*N+2,6*N+6];
+(function(){
+  for(var y=0;y<N;y++)for(var x=0;x<N;x++){
+    var p=y*N+x,a=[];
+    if(x>0)a.push(p-1); if(x<N-1)a.push(p+1);
+    if(y>0)a.push(p-N); if(y<N-1)a.push(p+N);
+    NEIGH[p]=a;
+    var ds=[],dd=[[-1,-1],[1,-1],[-1,1],[1,1]];
+    for(var k=0;k<4;k++){
+      var xx=x+dd[k][0],yy=y+dd[k][1];
+      if(xx>=0&&xx<N&&yy>=0&&yy<N)ds.push(yy*N+xx);
+    }
+    DIAG[p]=ds;
+  }
+})();
+
+function group(b,p){
+  var c=b[p];
+  if(c===EMPTY)return {stones:[],libs:0};
+  var seen=new Uint8Array(SIZE),libSeen=new Uint8Array(SIZE),stack=[p],stones=[],libs=0;
+  seen[p]=1;
+  for(var i=0;i<stack.length;i++){
+    var q=stack[i];stones.push(q);
+    var ns=NEIGH[q];
+    for(var k=0;k<ns.length;k++){
+      var r=ns[k];
+      if(b[r]===EMPTY){if(!libSeen[r]){libSeen[r]=1;libs++;}}
+      else if(b[r]===c&&!seen[r]){seen[r]=1;stack.push(r);}
+    }
+  }
+  return {stones:stones,libs:libs};
+}
+
+function tryPlay(b,p,color,ko){
+  if(p<0||p>=SIZE||b[p]!==EMPTY||ko===p)return null;
+  var nb=new Int8Array(b);nb[p]=color;
+  var opp=3-color,cap=[],ns=NEIGH[p];
+  for(var i=0;i<ns.length;i++){
+    var q=ns[i];
+    if(nb[q]===opp){
+      var g=group(nb,q);
+      if(g.libs===0)for(var j=0;j<g.stones.length;j++){nb[g.stones[j]]=EMPTY;cap.push(g.stones[j]);}
+    }
+  }
+  var mine=group(nb,p);
+  if(mine.libs===0)return null;
+  return {board:nb,captured:cap,libs:mine.libs};
+}
+
+function koFrom(r,p){
+  if(r.captured.length===1){
+    var g=group(r.board,p);
+    if(g.stones.length===1&&g.libs===1)return r.captured[0];
+  }
+  return -1;
+}
+
+function isOwnEye(b,p,color){
+  var ns=NEIGH[p];
+  for(var i=0;i<ns.length;i++)if(b[ns[i]]!==color)return false;
+  var enemy=0,ds=DIAG[p];
+  for(var j=0;j<ds.length;j++)if(b[ds[j]]===3-color)enemy++;
+  return enemy<=1;
+}
+
+function candidates(b,color,ko,extend){
+  var any=false,pool=[];
+  for(var p=0;p<SIZE;p++)if(b[p]!==EMPTY)any=true;
+  if(!any){pool=STAR.slice();}
+  else{
+    var near=new Uint8Array(SIZE);
+    for(var q=0;q<SIZE;q++)if(b[q]!==EMPTY){
+      var ns=NEIGH[q];
+      for(var k=0;k<ns.length;k++)near[ns[k]]=1;
+    }
+    if(extend){
+      var near2=new Uint8Array(near);
+      for(var r=0;r<SIZE;r++)if(near[r]){
+        var ns2=NEIGH[r];
+        for(var m=0;m<ns2.length;m++)near2[ns2[m]]=1;
+      }
+      near=near2;
+    }
+    for(var t=0;t<SIZE;t++)if(near[t]&&b[t]===EMPTY)pool.push(t);
+    for(var s=0;s<STAR.length;s++)if(b[STAR[s]]===EMPTY&&pool.indexOf(STAR[s])<0)pool.push(STAR[s]);
+    var ownCount=0;
+    for(var u=0;u<SIZE;u++)if(b[u]===color)ownCount++;
+    if(ownCount<3&&b[40]===EMPTY&&pool.indexOf(40)<0)pool.push(40);
+  }
+  var out=[];
+  for(var i=0;i<pool.length;i++){
+    var v=pool[i];
+    if(isOwnEye(b,v,color))continue;
+    if(tryPlay(b,v,color,ko))out.push(v);
+  }
+  return out;
+}
+
+function heuristic(b,p,color,ko){
+  var r=tryPlay(b,p,color,ko);
+  if(!r)return -1e9;
+  var s=r.captured.length*5+Math.min(r.libs,8)*1.6,opp=3-color,ns=NEIGH[p];
+  if(r.libs<=1)s-=12;
+  else if(r.libs===2)s-=4;
+  for(var i=0;i<ns.length;i++){
+    var q=ns[i];
+    if(b[q]===color){var g1=group(b,q);if(g1.libs===1)s+=5;}
+    else if(b[q]===opp&&r.board[q]===opp){var g2=group(r.board,q);if(g2.libs===1)s+=4;}
+  }
+  var own=0,enemyAdj=0;
+  for(var j=0;j<ns.length;j++){
+    if(b[ns[j]]===color)own++;
+    else if(b[ns[j]]===opp)enemyAdj++;
+  }
+  s+=own*0.8;
+  if(own===0&&r.captured.length===0)s-=enemyAdj*2.2;
+  else s-=enemyAdj*0.6;
+  var x=p%N,y=(p/N)|0;
+  s+=(4-(Math.abs(x-4)+Math.abs(y-4))/2)*0.28;
+  return s+(Math.random()-0.5)*1.2;
+}
+
+function scoreBoard(b){
+  var sb=0,sw=0;
+  for(var p=0;p<SIZE;p++){if(b[p]===BLACK)sb++;else if(b[p]===WHITE)sw++;}
+  var seen=new Uint8Array(SIZE),tb=0,tw=0;
+  for(var q=0;q<SIZE;q++){
+    if(b[q]!==EMPTY||seen[q])continue;
+    var tB=false,tW=false,size=0;
+    var stack=[q];seen[q]=1;
+    for(var i=0;i<stack.length;i++){
+      var v=stack[i];size++;
+      var ns=NEIGH[v];
+      for(var k=0;k<ns.length;k++){
+        var r=ns[k];
+        if(b[r]===EMPTY){if(!seen[r]){seen[r]=1;stack.push(r);}}
+        else if(b[r]===BLACK)tB=true;else tW=true;
+      }
+    }
+    if(tB&&!tW)tb+=size;else if(tW&&!tB)tw+=size;
+  }
+  return {black:sb+tb,white:sw+tw+KOMI,stonesB:sb,stonesW:sw,terrB:tb,terrW:tw};
+}
+
+function playout(b0,turn,aiColor){
+  var b=new Int8Array(b0),t=turn,passes=0,ko=-1,steps=0;
+  while(passes<2&&steps<2*SIZE){
+    var cand=candidates(b,t,ko,true);
+    if(cand.length===0){passes++;t=3-t;steps++;continue;}
+    var placed=false;
+    for(var tries=0;tries<10;tries++){
+      var pick=cand[(Math.random()*cand.length)|0];
+      var r=tryPlay(b,pick,t,ko);
+      if(!r)continue;
+      b.set(r.board);
+      ko=koFrom(r,pick);
+      placed=true;break;
+    }
+    if(placed)passes=0;else passes++;
+    t=3-t;steps++;
+  }
+  var sc=scoreBoard(b);
+  var d=aiColor===WHITE?sc.white-sc.black:sc.black-sc.white;
+  return d>0?1:0;
+}
+
+function aiDecision(b,color,ko,diff){
+  var cand=candidates(b,color,ko,false);
+  if(!cand.length)return -1;
+  if(diff==="easy"){
+    if(Math.random()<0.22){
+      var best=cand[0],bs=-1e9;
+      for(var i=0;i<cand.length;i++){var v=heuristic(b,cand[i],color,ko);if(v>bs){bs=v;best=cand[i];}}
+      return best;
+    }
+    return cand[(Math.random()*cand.length)|0];
+  }
+  var scored=[];
+  for(var j=0;j<cand.length;j++)scored.push({p:cand[j],s:heuristic(b,cand[j],color,ko)});
+  scored.sort(function(a,b){return b.s-a.s;});
+  var rounds=diff==="normal"?4:6;
+  var top=scored.slice(0,diff==="normal"?5:6),bp=top[0].p,bw=-1e9;
+  for(var k=0;k<top.length;k++){
+    var wins=0,r=tryPlay(b,top[k].p,color,ko);
+    if(!r)continue;
+    for(var m=0;m<rounds;m++)wins+=playout(r.board,3-color,color);
+    var rate=wins/rounds+top[k].s*0.002;
+    if(rate>bw){bw=rate;bp=top[k].p;}
+  }
+  return bp;
+}
+
+/* ============ 对局状态 ============ */
+var board=new Int8Array(SIZE),turn=BLACK,ko=-1,capB=0,capW=0;
+var moveNo=0,lastMove=-1,hintMark=-1,passCount=0,gameOver=false,thinking=false;
+var difficulty="normal",hintsUsed=0,startedAt=0,moveHistory=[],keyEvents=[],movesLog=[];
+var timer=null,session=0;
+
+function $(id){return document.getElementById(id);}
+function coord(p){return String.fromCharCode(65+(p%N))+(((p/N)|0)+1);}
+function setStatus(html){$("status").innerHTML=html;}
+function flash(msg){setStatus("<b>提示：</b>"+msg+"<br>轮到你了，换一个位置试试。");}
+
+function snapshot(){
+  return {board:new Int8Array(board),turn:turn,ko:ko,capB:capB,capW:capW,moveNo:moveNo,
+    lastMove:lastMove,hintsUsed:hintsUsed,keyEvents:keyEvents.slice(),movesLog:movesLog.slice()};
+}
+function restore(s){
+  board=new Int8Array(s.board);turn=s.turn;ko=s.ko;capB=s.capB;capW=s.capW;
+  moveNo=s.moveNo;lastMove=s.lastMove;hintsUsed=s.hintsUsed;
+  keyEvents=s.keyEvents.slice();movesLog=s.movesLog.slice();gameOver=false;
+}
+
+function situationHint(){
+  var mine=false,theirs=false;
+  for(var p=0;p<SIZE;p++){
+    if(board[p]===BLACK&&group(board,p).libs===1)mine=true;
+    else if(board[p]===WHITE&&group(board,p).libs===1)theirs=true;
+  }
+  if(mine)return "你有一块棋只剩 1 口气，记得补棋或连出去。";
+  if(theirs)return "AI 有一块棋只剩 1 口气，可以抓住机会收气。";
+  return "局面还算平稳：先连自己的棋，再慢慢往角上铺开。";
+}
+
+function hintFor(p){
+  var r=tryPlay(board,p,BLACK,ko);
+  if(!r)return "这个点不太合适，先数一数周围的气。";
+  if(r.captured.length)return "这一手能吃掉对方 "+r.captured.length+" 子，先把气收完。";
+  var ns=NEIGH[p];
+  for(var i=0;i<ns.length;i++){
+    var q=ns[i];
+    if(board[q]===BLACK&&group(board,q).libs===1)return "你的这块棋只剩 1 口气，这手可以把它接回去。";
+  }
+  for(var j=0;j<ns.length;j++){
+    var w=ns[j];
+    if(board[w]===WHITE&&r.board[w]===WHITE&&group(r.board,w).libs===1)return "这手能打吃对方，逼它回头补棋。";
+  }
+  var own=0;for(var k=0;k<ns.length;k++)if(board[ns[k]]===BLACK)own++;
+  if(own>=2)return "把棋子连成一块，气更长，也更难被吃。";
+  return "先占角、再向边展开，棋子之间保持一格距离更容易做活。";
+}
+
+function saveMove(p,color,captured){
+  moveNo++;
+  var who=color===BLACK?"你":"AI",label=p<0?"停一手":coord(p);
+  movesLog.push({no:moveNo,who:who,label:label,cap:captured.length});
+  if(captured.length)keyEvents.push("第 "+moveNo+" 手"+who+"在 "+label+" 提掉 "+captured.length+" 子");
+  if(p>=0&&keyEvents.length<12){
+    var ns=NEIGH[p],atari=false;
+    for(var i=0;i<ns.length;i++)if(board[ns[i]]===3-color&&group(board,ns[i]).libs===1)atari=true;
+    if(atari)keyEvents.push("第 "+moveNo+" 手"+who+"把对方一块棋打成 1 气");
+  }
+}
+
+function playHuman(p){
+  if(gameOver||thinking||turn!==BLACK)return;
+  var r=tryPlay(board,p,BLACK,ko);
+  if(!r){flash("这里不能落子：没有气，或者正处在劫的位置。");return;}
+  moveHistory.push(snapshot());
+  board=new Int8Array(r.board);capB+=r.captured.length;ko=koFrom(r,p);
+  lastMove=p;hintMark=-1;passCount=0;
+  saveMove(p,BLACK,r.captured);
+  turn=WHITE;
+  setStatus("<b>你：</b>"+coord(p)+"。AI 正在思考…");
+  render();
+  timer=setTimeout(aiTurn,240);
+}
+
+function aiTurn(){
+  if(gameOver||turn!==WHITE)return;
+  thinking=true;
+  setStatus("<b>AI 正在思考…</b>");
+  render();
+  var mySession=session;
+  setTimeout(function(){
+    if(mySession!==session||gameOver)return;
+    var p=aiDecision(board,WHITE,ko,difficulty);
+    var r=p<0?null:tryPlay(board,p,WHITE,ko);
+    moveHistory.push(snapshot());
+    if(!r){
+      passCount++;
+      movesLog.push({no:++moveNo,who:"AI",label:"停一手",cap:0});
+      turn=BLACK;thinking=false;
+      if(passCount>=2){endGame("双方连续停一手");return;}
+      setStatus("<b>AI：</b>停一手。轮到你了。"+situationHint());
+      render();return;
+    }
+    board=new Int8Array(r.board);capW+=r.captured.length;ko=koFrom(r,p);
+    lastMove=p;passCount=0;
+    saveMove(p,WHITE,r.captured);
+    turn=BLACK;thinking=false;
+    setStatus("<b>AI：</b>"+coord(p)+"。轮到你了。"+situationHint());
+    render();
+  },20);
+}
+
+function humanPass(){
+  if(gameOver||thinking||turn!==BLACK)return;
+  moveHistory.push(snapshot());
+  passCount++;
+  movesLog.push({no:++moveNo,who:"你",label:"停一手",cap:0});
+  turn=WHITE;
+  setStatus("<b>你：</b>停一手。AI 正在思考…");
+  render();
+  timer=setTimeout(aiTurn,200);
+}
+
+function undo(){
+  if(thinking||!moveHistory.length){flash("现在没有可以悔的棋。");return;}
+  var steps=0;
+  while(moveHistory.length){
+    restore(moveHistory.pop());steps++;
+    if(turn===BLACK)break;
+  }
+  $("summary").classList.remove("show");
+  setStatus("已悔 "+steps+" 手，轮到你了。"+situationHint());
+  render();
+}
+
+function giveHint(){
+  if(gameOver||thinking||turn!==BLACK)return;
+  var p=aiDecision(board,BLACK,ko,difficulty==="easy"?"normal":difficulty);
+  if(p<0){flash("暂时没有特别值得下的点，可以先停一手。");return;}
+  hintMark=p;hintsUsed++;
+  setStatus("<b>提示 · "+coord(p)+"：</b>"+hintFor(p));
+  render();
+}
+
+function endGame(reason){
+  gameOver=true;thinking=false;
+  var sc=scoreBoard(board),d=sc.black-sc.white;
+  var result=d>0?"你（黑）获胜":d<0?"AI（白）获胜":"平局";
+  $("sumResult").textContent=result+" · "+Math.abs(d).toFixed(1)+" 目差";
+  $("sumMeta").textContent="结束原因："+reason+"　难度："+DIFF_NAME[difficulty]+"　提示使用："+hintsUsed+" 次";
+  $("sumMoves").textContent=moveNo;
+  $("sumCapB").textContent=capB;
+  $("sumCapW").textContent=capW;
+  var sec=Math.round((Date.now()-startedAt)/1000);
+  $("sumTime").textContent=Math.floor(sec/60)+":"+("0"+(sec%60)).slice(-2);
+  $("sumStonesB").textContent=sc.stonesB;$("sumStonesW").textContent=sc.stonesW;
+  $("sumTerrB").textContent=sc.terrB;$("sumTerrW").textContent=sc.terrW;
+  $("sumTotalB").textContent=sc.black.toFixed(1);$("sumTotalW").textContent=sc.white.toFixed(1);
+  $("sumKeys").innerHTML=keyEvents.length?keyEvents.slice(-4).map(function(x){return "<li>"+x+"</li>";}).join(""):"<li>这盘没有出现提子或打吃。</li>";
+  var advice;
+  if(hintsUsed>=3)advice="这盘用了 "+hintsUsed+" 次提示。下次落子前，可以先自己数一数棋块还剩几口气。";
+  else if(capB<capW)advice="AI 提掉了你 "+capW+" 子。注意别让一块棋只剩一口气还留在盘上。";
+  else if(capB>capW)advice="你提掉了 AI "+capB+" 子，围吃做得不错。下一步可以试试用更少的子占住角与边。";
+  else advice="双方提子数量接近。把棋子连成一块、保持气数充足，是稳住局面的关键。";
+  $("sumReview").innerHTML="<b>复盘一句：</b>"+advice;
+  $("summary").classList.add("show");
+  setStatus("<b>对局结束：</b>"+result+"。总结已生成在下方。");
+  render();
+  setTimeout(function(){$("summary").scrollIntoView({behavior:"smooth",block:"start"});},120);
+}
+
+function restart(){
+  session++;
+  board=new Int8Array(SIZE);turn=BLACK;ko=-1;capB=0;capW=0;
+  moveNo=0;lastMove=-1;hintMark=-1;passCount=0;gameOver=false;thinking=false;
+  hintsUsed=0;moveHistory=[];keyEvents=[];movesLog=[];startedAt=Date.now();
+  if(timer){clearTimeout(timer);timer=null;}
+  $("summary").classList.remove("show");
+  setStatus("<b>新的一盘：</b>你执黑先行。"+situationHint());
+  render();
+}
+
+/* ============ 绘制 ============ */
+function render(){
+  var box=$("boardBox"),cv=$("board");
+  var width=Math.max(280,Math.min(box.clientWidth||520,520));
+  var dpr=window.devicePixelRatio||1;
+  cv.style.width=width+"px";cv.style.height=width+"px";
+  cv.width=Math.round(width*dpr);cv.height=Math.round(width*dpr);
+  var g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);
+  var pad=width*0.075,step=(width-2*pad)/(N-1);
+  g.fillStyle="#f2ddb2";g.fillRect(0,0,width,width);
+  g.strokeStyle="#7a6444";g.lineWidth=1;
+  for(var i=0;i<N;i++){
+    g.beginPath();g.moveTo(pad,pad+i*step);g.lineTo(pad+(N-1)*step,pad+i*step);g.stroke();
+    g.beginPath();g.moveTo(pad+i*step,pad);g.lineTo(pad+i*step,pad+(N-1)*step);g.stroke();
+  }
+  g.fillStyle="#5c4a32";
+  for(var s=0;s<STAR.length;s++){
+    var sx=STAR[s]%N,sy=(STAR[s]/N)|0;
+    g.beginPath();g.arc(pad+sx*step,pad+sy*step,Math.max(2.4,width*0.008),0,7);g.fill();
+  }
+  g.fillStyle="#6b5a3e";g.font=Math.max(10,Math.round(width*0.026))+"px sans-serif";
+  g.textAlign="center";g.textBaseline="middle";
+  for(var c=0;c<N;c++){
+    g.fillText(String.fromCharCode(65+c),pad+c*step,pad-step*0.58);
+    g.fillText(String(c+1),pad-step*0.58,pad+c*step);
+  }
+  for(var p=0;p<SIZE;p++){
+    if(board[p]===EMPTY)continue;
+    var x=p%N,y=(p/N)|0,cx=pad+x*step,cy=pad+y*step,r=step*0.46;
+    g.beginPath();g.arc(cx,cy,r,0,7);
+    g.fillStyle=board[p]===BLACK?"#242c38":"#fdfdfd";g.fill();
+    g.lineWidth=1;g.strokeStyle=board[p]===BLACK?"#0d1219":"#9aa3ad";g.stroke();
+  }
+  if(lastMove>=0){
+    var lx=lastMove%N,ly=(lastMove/N)|0;
+    g.beginPath();g.arc(pad+lx*step,pad+ly*step,step*0.16,0,7);
+    g.fillStyle=board[lastMove]===BLACK?"#fff":"#2f6fed";g.fill();
+  }
+  if(hintMark>=0){
+    var hx=hintMark%N,hy=(hintMark/N)|0;
+    g.beginPath();g.arc(pad+hx*step,pad+hy*step,step*0.35,0,7);
+    g.setLineDash([4,3]);g.lineWidth=2.2;g.strokeStyle="#2f6fed";g.stroke();g.setLineDash([]);
+  }
+  $("mMoves").textContent=moveNo;
+  $("mCapB").textContent=capB;
+  $("mCapW").textContent=capW;
+  $("mHints").textContent=hintsUsed;
+  if(movesLog.length){
+    var html="";
+    for(var k=0;k<movesLog.length;k++){
+      var m=movesLog[k];
+      html+="<div>"+("0"+m.no).slice(-2)+". <span>"+m.who+"</span> "+m.label+(m.cap?" <b>提"+m.cap+"</b>":"")+"</div>";
+    }
+    $("moves").innerHTML=html;
+    $("moves").scrollTop=$("moves").scrollHeight;
+  }
+  var busy=thinking||turn!==BLACK||gameOver;
+  $("hintBtn").disabled=busy;
+  $("passBtn").disabled=busy;
+  $("undoBtn").disabled=thinking||!moveHistory.length;
+  $("endBtn").disabled=thinking;
+}
+
+/* ============ 事件绑定 ============ */
+(function(){
+  var cv=$("board");
+  cv.addEventListener("click",function(e){
+    var r=cv.getBoundingClientRect();
+    var pad=r.width*0.075,step=(r.width-2*pad)/(N-1);
+    var x=Math.round((e.clientX-r.left-pad)/step);
+    var y=Math.round((e.clientY-r.top-pad)/step);
+    if(x<0||x>=N||y<0||y>=N)return;
+    playHuman(y*N+x);
+  });
+  $("hintBtn").addEventListener("click",giveHint);
+  $("passBtn").addEventListener("click",humanPass);
+  $("undoBtn").addEventListener("click",undo);
+  $("endBtn").addEventListener("click",function(){endGame(gameOver?"对局已结束":"手动结束对局");});
+  $("restartBtn").addEventListener("click",restart);
+  $("againBtn").addEventListener("click",function(){restart();$("game").scrollIntoView({behavior:"smooth",block:"start"});});
+  $("toTopBtn").addEventListener("click",function(){$("board").scrollIntoView({behavior:"smooth",block:"center"});});
+  var btns=document.querySelectorAll("[data-diff]");
+  for(var i=0;i<btns.length;i++){
+    (function(b){
+      b.addEventListener("click",function(){
+        difficulty=b.getAttribute("data-diff");
+        for(var k=0;k<btns.length;k++)btns[k].classList.toggle("on",btns[k]===b);
+        $("diffDesc").textContent=DIFF_DESC[difficulty];
+        setStatus("难度已切换为<b>"+DIFF_NAME[difficulty]+"</b>，下一手起生效。"+situationHint());
+      });
+    })(btns[i]);
+  }
+  var rt=null;
+  window.addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(render,150);});
+})();
+
+restart();
+</script>
+<script>
+/* 线上分享链接带有访问凭证时，让站内文件链接沿用，避免子页面打不开；本地打开时不做任何改动 */
+(function () {
+  var q = location.search;
+  if (!q) return;
+  Array.prototype.forEach.call(document.querySelectorAll('a[href]'), function (a) {
+    var h = a.getAttribute('href');
+    if (!h || h.charAt(0) === '#' || /^(https?:|mailto:)/i.test(h) || h.indexOf('?') !== -1) return;
+    if (/\.(html|py)$/i.test(h)) a.setAttribute('href', h + q);
+  });
+})();
+</script>
+</body>
+</html>
