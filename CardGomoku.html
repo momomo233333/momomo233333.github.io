@@ -62,7 +62,7 @@ h3{font-size:1.02rem;margin-bottom:8px;font-weight:650}
 .diff-bar h3{margin:0}
 .diff-btns{display:flex;gap:8px;flex-wrap:wrap}
 .board-box{width:100%;display:flex;justify-content:center}
-canvas#board{max-width:100%;height:auto;border-radius:14px;box-shadow:0 12px 28px rgba(104,86,55,.16);cursor:pointer;touch-action:manipulation}
+canvas#board{max-width:100%;height:auto;border-radius:14px;box-shadow:0 12px 28px rgba(104,86,55,.16);cursor:pointer;touch-action:none}
 .status{position:relative;background:linear-gradient(135deg,var(--mint),#f5faf3);border:1px solid #dceee0;border-radius:11px;padding:11px 14px 11px 36px;font-size:.86rem;color:var(--green-deep);margin-bottom:12px;min-height:54px;line-height:1.7}
 .status::before{content:"";position:absolute;left:14px;top:19px;width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(104,169,138,.14)}
 .status.warn{background:linear-gradient(135deg,var(--peach-light),#fffaf3);border-color:#f0dcc5;color:#8a633c}
@@ -95,6 +95,15 @@ body.embedded main{padding:10px 0 26px}
 body.embedded section{padding-top:8px}
 @media(max-width:960px){.grid2{grid-template-columns:1fr}.rule-box{grid-template-columns:1fr}}
 @media(max-width:560px){.wrap{padding:0 14px}h1{font-size:1.75rem}.mini-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* === 放大棋盘模式 === */
+.touch-zoom-btn{position:absolute;right:8px;top:8px;z-index:5;background:rgba(255,255,255,.94);border:1px solid #cfe6d6;color:#3f7d62;border-radius:9px;padding:6px 11px;font-size:.78rem;font-weight:600;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.12);font-family:inherit}
+.touch-zoom-btn:hover{background:#eaf5ed}
+.zoom-mask{display:none;position:fixed;inset:0;background:rgba(28,44,35,.62);z-index:9998}
+.zoom-quit{display:none;position:fixed;right:16px;top:16px;z-index:10001;background:#fff;color:#3f7d62;border:1px solid #cfe6d6;border-radius:12px;padding:10px 18px;font-size:.92rem;font-weight:700;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.28);font-family:inherit}
+.zoom-quit:hover{background:#eaf5ed}
+body.board-zoomed .zoom-mask,body.board-zoomed .zoom-quit{display:block}
+canvas.zoom-active{box-shadow:0 24px 60px rgba(0,0,0,.45)!important;border-radius:12px}
 </style>
 </head>
 <body>
@@ -470,7 +479,7 @@ body.embedded section{padding-top:8px}
     if(Math.abs(x-(PAD+c*CELL))>CELL*0.52||Math.abs(y-(PAD+r*CELL))>CELL*0.52)return -1;
     return r*N+c;
   }
-  canvas.addEventListener('click',function(e){var p=pointFromEvent(e);if(p>=0)userAction(p);});
+  canvas.addEventListener('pointerdown',function(e){e.preventDefault();var p=pointFromEvent(e);if(p>=0)userAction(p);});
   var cardBtns=document.querySelectorAll('[data-card]');
   for(var ci=0;ci<cardBtns.length;ci++){
     (function(btn){btn.addEventListener('click',function(){
@@ -533,6 +542,63 @@ body.embedded section{padding-top:8px}
     if(!h||h.charAt(0)==='#'||/^(https?:|mailto:)/i.test(h)||h.indexOf('?')!==-1)return;
     if(/\.(html|py)$/i.test(h))a.setAttribute('href',h+q);
   });
+})();
+</script>
+<div class="zoom-mask" id="zoomMask"></div>
+<button class="zoom-quit" id="zoomQuit">✕ 退出放大</button>
+
+<script>
+/* 放大棋盘：点击棋盘右上角“放大棋盘”铺满视口，右上“退出放大”/遮罩/Esc 退出。坐标换算基于 getBoundingClientRect，放大后依然准确。 */
+(function(){
+  var mask=document.getElementById('zoomMask'), quit=document.getElementById('zoomQuit'), active=null, baseK=1;
+  var ids=['board','pzBoard','gpBoard'], boards=[];
+  ids.forEach(function(id){var c=document.getElementById(id); if(c) boards.push(c);});
+  boards.forEach(function(cv){
+    var box=cv.parentElement; if(!box) return;
+    if(window.getComputedStyle(box).position==='static') box.style.position='relative';
+    var btn=document.createElement('button');
+    btn.type='button'; btn.className='touch-zoom-btn'; btn.textContent='⤢ 放大棋盘';
+    btn.addEventListener('click',function(e){e.stopPropagation();zoomIn(cv);});
+    box.appendChild(btn);
+  });
+  function applyZoom(){
+    if(!active) return;
+    var avail=Math.max(220, Math.min(window.innerWidth,window.innerHeight)-28);
+    var layoutW=active.offsetWidth||active.clientWidth||avail;
+    var k=avail/layoutW;
+    active.style.transformOrigin='center center';
+    active.style.transform='translate(-50%,-50%) scale('+k+')';
+  }
+  function zoomIn(cv){
+    zoomOut(true);
+    active=cv;
+    cv.__zp=cv.parentNode; cv.__zn=cv.nextSibling;
+    document.body.appendChild(cv);
+    cv.classList.add('zoom-active');
+    cv.style.position='fixed'; cv.style.left='50%'; cv.style.top='50%';
+    cv.style.zIndex='10000'; cv.style.maxWidth='none';
+    applyZoom();
+    document.body.classList.add('board-zoomed');
+  }
+  function zoomOut(silent){
+    if(active){
+      active.classList.remove('zoom-active');
+      active.style.position=''; active.style.left=''; active.style.top='';
+      active.style.zIndex=''; active.style.maxWidth=''; active.style.transform='';
+      active.style.transformOrigin='';
+      if(active.__zp){
+        if(active.__zn && active.__zn.parentNode===active.__zp) active.__zp.insertBefore(active,active.__zn);
+        else active.__zp.appendChild(active);
+        active.__zp=null; active.__zn=null;
+      }
+      active=null;
+    }
+    document.body.classList.remove('board-zoomed');
+  }
+  quit.addEventListener('click',function(){zoomOut();});
+  mask.addEventListener('click',function(){zoomOut();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&active) zoomOut();});
+  window.addEventListener('resize',function(){if(active) applyZoom();});
 })();
 </script>
 </body>
