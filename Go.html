@@ -6,86 +6,179 @@
 <title>和 AI 下一盘围棋 · 于舒瑄 · AI 小实验</title>
 <style>
 :root{
-  --blue:#2f6fed; --blue-deep:#1f4fbd; --blue-light:#eaf1ff;
-  --orange:#ef7d32; --orange-light:#fff2e5;
-  --text:#1f2733; --gray:#5b6472; --line:#e2e9f6;
-  --bg:#f7f9fe; --card:#fff;
+  --blue:#68a98a; --blue-deep:#3f7d62; --blue-light:#eaf5ed; --blue-soft:#f4f9f2;
+  --orange:#e88236; --orange-light:#fff5ea;
+  --text:#1e2735; --gray:#64708a; --line:#e4ebf8;
+  --bg:#f8fbf6; --card:#ffffff;
+  --shadow:0 8px 28px rgba(78,138,105,.07);
+  --shadow-up:0 16px 40px rgba(78,138,105,.14);
 }
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;color:var(--text);line-height:1.8;background:var(--bg)}
+html{scroll-behavior:smooth}
+body{font-family:"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;color:var(--text);line-height:1.8;background:var(--bg);
+  background-image:radial-gradient(1000px 460px at 50% -6%,#dfeee4 0%,rgba(230,238,255,0) 70%)}
 a{color:inherit}
 @keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.wrap{max-width:1000px;margin:0 auto;padding:0 22px}
-.topbar{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
-.topbar .wrap{display:flex;align-items:center;justify-content:space-between;height:56px}
-.brand{font-size:.95rem;font-weight:600;letter-spacing:1px}
-.brand span{color:var(--blue)}
-.nav a{font-size:.88rem;text-decoration:none;color:var(--gray);margin-left:22px;transition:color .25s}
-.nav a:hover,.nav a.on{color:var(--blue)}
-.nav a.on{font-weight:600}
-.hero{background:linear-gradient(180deg,var(--blue-light),#fff);padding:52px 0 44px;animation:fade .8s ease both}
-.kicker{display:inline-block;background:#fff;border:1px solid #cfdeff;color:var(--blue-deep);border-radius:20px;padding:3px 14px;font-size:.82rem;letter-spacing:1px}
-h1{font-size:2.15rem;line-height:1.35;margin:16px 0 12px;letter-spacing:1px}
-.lead{color:var(--gray);max-width:760px;font-size:1rem}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
-.chip{background:#fff;border:1px solid #d9e5ff;border-radius:8px;padding:4px 11px;font-size:.82rem;color:var(--blue-deep);font-family:Consolas,Monaco,monospace}
-.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
-.btn{display:inline-block;background:var(--blue);color:#fff;text-decoration:none;border:0;border-radius:9px;padding:10px 20px;font-size:.9rem;cursor:pointer;transition:all .25s;font-family:inherit}
-.btn:hover{background:var(--blue-deep);transform:translateY(-2px);box-shadow:0 8px 18px rgba(47,111,237,.22)}
-.btn.ghost{background:#fff;color:var(--blue-deep);border:1px solid #cfdeff}
-.btn.ghost:hover{background:var(--blue-light)}
-.btn.sm{padding:7px 12px;font-size:.82rem}
-.btn.on{background:var(--blue-deep)}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.deco{position:absolute;pointer-events:none;z-index:0}
+.leaf{width:36px;height:19px;border:1.5px solid rgba(104,169,138,.38);border-radius:100% 0 100% 0;animation:float 7s ease-in-out infinite}
+.leaf::after{content:"";position:absolute;left:8px;top:9px;width:21px;height:1px;background:rgba(104,169,138,.32);transform:rotate(-18deg)}
+.leaf-a{left:5%;top:48px;transform:rotate(-28deg)}
+.leaf-b{right:7%;top:110px;transform:rotate(152deg);animation-delay:1.4s}
+.dots{width:78px;height:78px;background-image:radial-gradient(rgba(233,160,107,.42) 1.6px,transparent 1.6px);background-size:13px 13px;opacity:.7}
+.dots-a{right:17%;top:38px}
+.ring{width:158px;height:158px;border:1px dashed rgba(104,169,138,.28);border-radius:50%;left:-34px;bottom:-62px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+
+/* 顶栏 */
+.topbar{background:rgba(255,255,255,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;box-shadow:0 1px 12px rgba(78,138,105,.04)}
+.topbar .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.brand{font-size:.98rem;font-weight:700;letter-spacing:.5px}
+.brand span{color:var(--blue);margin:0 2px}
+.nav{display:flex;align-items:center;gap:4px}
+.nav a{font-size:.88rem;text-decoration:none;color:var(--gray);padding:7px 13px;border-radius:9px;transition:all .22s}
+.nav a:hover{color:var(--blue-deep);background:var(--blue-soft)}
+.nav a.on{color:var(--blue-deep);background:var(--blue-light);font-weight:600}
+
+/* Hero */
+.hero{position:relative;overflow:hidden;background:linear-gradient(150deg,#eaf5ed 0%,#f8fcf5 52%,#ffffff 100%);padding:60px 0 52px;animation:fade .8s ease both;border-bottom:1px solid var(--line)}
+.hero::after{content:"";position:absolute;right:-40px;top:-70px;width:330px;height:330px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,rgba(104,169,138,.16),rgba(104,169,138,0) 66%);pointer-events:none}
+.hero .wrap{position:relative;z-index:1}
+.kicker{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid #cfe6d6;color:var(--blue-deep);
+  border-radius:30px;padding:5px 15px;font-size:.78rem;letter-spacing:1px;box-shadow:var(--shadow)}
+.kicker::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 4px rgba(104,169,138,.14)}
+h1{font-size:2.5rem;line-height:1.3;margin:18px 0 12px;letter-spacing:.5px;font-weight:800;
+  background:linear-gradient(100deg,#2c4638,#3f7d62);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--gray);max-width:780px;font-size:1.02rem;line-height:1.9}
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}
+.chip{background:rgba(255,255,255,.85);border:1px solid #dceee0;border-radius:9px;padding:5px 12px;font-size:.8rem;color:var(--blue-deep);font-family:Consolas,Monaco,monospace}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.btn{display:inline-block;background:linear-gradient(135deg,var(--blue),var(--blue-deep));color:#fff;text-decoration:none;border:0;
+  border-radius:10px;padding:11px 23px;font-size:.92rem;font-weight:600;cursor:pointer;transition:all .25s;font-family:inherit;box-shadow:0 6px 16px rgba(104,169,138,.24)}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(104,169,138,.32)}
+.btn.ghost{background:#fff;color:var(--blue-deep);border:1px solid #cfe6d6;box-shadow:none;font-weight:500}
+.btn.ghost:hover{background:var(--blue-light);box-shadow:0 6px 16px rgba(104,169,138,.12)}
+.btn.sm{padding:8px 13px;font-size:.82rem}
+.btn.on{background:var(--blue-deep);color:#fff}
 .btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
-main{padding:12px 0 48px}
-section{padding-top:42px;animation:fade .7s ease both}
-.sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:8px}
-.sec-no{font-family:Consolas,Monaco,monospace;color:var(--blue);font-size:.9rem;letter-spacing:2px}
-h2{font-size:1.35rem;padding-left:12px;border-left:4px solid var(--blue);line-height:1.4}
-h3{font-size:1.02rem;margin-bottom:8px}
-.sec-desc{color:var(--gray);font-size:.94rem;margin:10px 0 20px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
-.grid2{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:16px}
-.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+
+main{padding:18px 0 56px}
+section{padding-top:46px;animation:fade .7s ease both}
+.sec-head{display:flex;align-items:center;gap:13px;margin-bottom:10px}
+.sec-no{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:30px;padding:0 9px;
+  background:var(--blue-light);color:var(--blue-deep);border-radius:9px;font-family:Consolas,Monaco,monospace;font-size:.85rem;font-weight:700;letter-spacing:1px}
+h2{font-size:1.5rem;line-height:1.4;font-weight:700;letter-spacing:.3px}
+h3{font-size:1.05rem;margin-bottom:10px;font-weight:650}
+.sec-desc{color:var(--gray);font-size:.95rem;margin:10px 0 22px;line-height:1.9}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow);transition:box-shadow .25s,transform .25s}
+.card:hover{box-shadow:var(--shadow-up)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,.88fr);gap:18px;align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .card,.grid2>*,.grid3>*,.board-box{min-width:0}
-.muted{color:var(--gray);font-size:.88rem}
-ul{padding-left:20px;font-size:.92rem;color:var(--gray)}
-li{margin-bottom:7px}
+.muted{color:var(--gray);font-size:.9rem;line-height:1.85}
+ul{padding-left:22px;font-size:.93rem;color:var(--gray)}
+li{margin-bottom:8px}
 li b{color:var(--text)}
-.note{border-left:3px solid var(--orange);background:var(--orange-light);border-radius:0 8px 8px 0;padding:10px 14px;font-size:.88rem;color:#7a4a1c;margin-top:14px}
+.note{border-left:3px solid var(--orange);background:linear-gradient(90deg,var(--orange-light),#fff);
+  border-radius:0 10px 10px 0;padding:11px 15px;font-size:.88rem;color:#8a5522;margin-top:16px}
+
+/* 棋盘 */
+#game .card{padding:18px}
 .board-box{width:100%;display:flex;justify-content:center}
-canvas#board{max-width:100%;height:auto;border-radius:10px;box-shadow:0 8px 22px rgba(60,44,20,.16);cursor:pointer;touch-action:manipulation}
-.status{background:var(--blue-light);border-radius:9px;padding:11px 14px;font-size:.89rem;color:#173a83;margin:14px 0;min-height:58px}
+canvas#board{max-width:100%;height:auto;border-radius:14px;box-shadow:0 12px 28px rgba(104,86,55,.16);cursor:pointer;touch-action:manipulation}
+.status{position:relative;background:linear-gradient(135deg,var(--blue-light),#f5faf3);border:1px solid #dce8ff;
+  border-radius:11px;padding:12px 15px 12px 42px;font-size:.9rem;color:#35694f;margin:16px 0;min-height:60px;line-height:1.7}
+.status::before{content:"";position:absolute;left:16px;top:22px;width:8px;height:8px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 4px rgba(104,169,138,.14)}
 .status b{color:var(--blue-deep)}
 .ctrl-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.mini-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
-.stat{background:#fafbff;border:1px solid var(--line);border-radius:9px;padding:7px 9px;font-size:.78rem;color:var(--gray);text-align:center}
-.stat b{display:block;color:var(--text);font-size:1.05rem;font-family:Consolas,Monaco,monospace}
-.moves{font-family:Consolas,Monaco,monospace;font-size:.8rem;line-height:1.9;max-height:168px;overflow:auto;background:#fafbff;border:1px solid var(--line);border-radius:9px;padding:9px 11px;color:#45536a}
+.mini-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:14px 0}
+.stat{background:var(--blue-soft);border:1px solid var(--line);border-radius:10px;padding:9px 8px;font-size:.78rem;color:var(--gray);text-align:center}
+.stat b{display:block;color:var(--blue-deep);font-size:1.2rem;font-family:Consolas,Monaco,monospace;margin-top:2px}
+.moves{font-family:Consolas,Monaco,monospace;font-size:.8rem;line-height:1.95;max-height:190px;overflow:auto;background:var(--blue-soft);
+  border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:#5c6f61}
 .moves span{color:var(--gray)}
-.summary{display:none;margin-top:18px;border:1px solid #cfdeff;border-radius:12px;padding:20px;background:#fff}
-.summary.show{display:block}
-.result{font-size:1.4rem;font-weight:600;color:var(--blue-deep);margin-bottom:4px}
-.sum-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
-.review{background:var(--blue-light);border-radius:9px;padding:12px 14px;font-size:.9rem;color:#173a83;margin-top:12px}
-.key-list{font-size:.88rem;color:var(--gray);padding-left:20px;margin-top:8px}
-table{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:12px}
-th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left}
-th{color:var(--gray);font-weight:600;background:#fafbff;font-size:.82rem}
+
+/* 总结 */
+.summary{display:none;margin-top:20px;border:1px solid #cfe6d6;border-radius:15px;padding:24px;background:linear-gradient(160deg,#fff,var(--blue-soft));box-shadow:var(--shadow)}
+.summary.show{display:block;animation:fade .5s ease both}
+.result{font-size:1.6rem;font-weight:750;color:var(--blue-deep);margin-bottom:4px}
+.sum-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:16px 0}
+.review{background:var(--blue-light);border-radius:10px;padding:14px 16px;font-size:.92rem;color:#3d6f55;margin-top:14px;line-height:1.8}
+.key-list{font-size:.9rem;color:var(--gray);padding-left:22px;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:14px}
+th,td{padding:9px 11px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--gray);font-weight:600;background:var(--blue-soft);font-size:.83rem}
 tr:last-child td{border-bottom:0}
-.note-line{font-size:.86rem;color:var(--gray);margin-top:10px}
-footer{background:var(--blue-light);text-align:center;padding:30px 20px;font-size:.88rem;color:var(--gray)}
-@media(max-width:760px){
-  .grid2,.grid3{grid-template-columns:1fr}
-  .hero{padding:40px 0 34px}
-  h1{font-size:1.7rem}
-  .mini-grid,.sum-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .brand{font-size:.84rem}
-  .nav a{margin-left:12px;font-size:.82rem}
+.note-line{font-size:.86rem;color:var(--gray);margin-top:11px}
+
+/* 对局 / 残局 切换 */
+.mode-switch{display:inline-flex;gap:6px;background:#fff;border:1px solid var(--line);border-radius:14px;
+  padding:6px;box-shadow:var(--shadow);margin:10px 0 6px}
+.mode-btn{border:0;background:transparent;border-radius:10px;padding:9px 22px;font-size:.92rem;font-weight:600;
+  color:var(--gray);cursor:pointer;font-family:inherit;transition:.22s}
+.mode-btn:hover{color:var(--blue-deep);background:var(--blue-light)}
+.mode-btn.on{background:linear-gradient(135deg,var(--blue),var(--blue-deep));color:#fff;box-shadow:0 6px 16px rgba(104,169,138,.22)}
+body.mode-game .puzzle-only{display:none}
+body.mode-puzzle .game-only{display:none}
+.diff-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  margin:0 0 16px;padding:14px 18px}
+.diff-bar h3{margin-bottom:4px}
+
+/* 围棋残局 */
+.pz-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.pz-badge{display:inline-flex;align-items:center;background:var(--orange-light);border:1px solid #f2d9bd;
+  color:#a36837;border-radius:8px;padding:3px 11px;font-size:.78rem;font-weight:600}
+.pz-goal{background:linear-gradient(135deg,var(--orange-light),#fff);border-left:3px solid var(--orange);
+  border-radius:0 10px 10px 0;padding:10px 14px;font-size:.9rem;color:#8a633c;margin-bottom:12px}
+.pz-status{border:1px solid #f0dcc5;background:#fffaf3;color:#8a633c}
+.pz-status::before{background:var(--orange);box-shadow:0 0 0 4px rgba(233,160,107,.15)}
+.pz-levels{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pz-dot{width:28px;height:28px;border-radius:50%;border:1px solid #d6e5d9;background:#fff;
+  color:var(--gray);font-size:.76rem;font-family:Consolas,Monaco,monospace;cursor:pointer;transition:.2s}
+.pz-dot:hover{border-color:var(--blue);transform:translateY(-1px)}
+.pz-dot.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.pz-dot.done{background:var(--blue-light);border-color:#9eccb0;color:var(--blue-deep);font-weight:700}
+.pz-result{display:none;border:1px solid #cfe6d6;border-radius:14px;padding:16px 18px;
+  background:linear-gradient(150deg,#fff,#f4faf5);margin-top:16px}
+.pz-result.show{display:block;animation:fade .45s ease both}
+.pz-result b{color:var(--blue-deep)}
+.pz-final{display:none;margin-top:18px;border:1px solid #cfe6d6;border-radius:14px;padding:18px;
+  background:linear-gradient(150deg,#fff,#f2faf4)}
+.pz-final.show{display:block;animation:fade .45s ease both}
+.pz-list{font-size:.9rem;color:var(--gray);margin-top:10px}
+canvas#gpBoard{max-width:100%;height:auto;border-radius:14px;box-shadow:0 12px 28px rgba(104,86,55,.16);cursor:pointer;touch-action:manipulation}
+footer{background:linear-gradient(180deg,var(--blue-light),#eaf5ed);text-align:center;padding:32px 20px;font-size:.88rem;color:var(--gray);border-top:1px solid var(--line)}
+
+@media(max-width:900px){
+  .grid2{grid-template-columns:1fr}
+  .hero::after,.leaf,.dots,.ring{display:none}
 }
+@media(max-width:560px){
+  .topbar .wrap{height:auto;flex-wrap:wrap;justify-content:center;padding:8px 0;gap:2px}
+  .nav{width:100%;justify-content:center}
+  .nav a{font-size:.74rem;padding:5px 7px;margin:0}
+}
+@media(max-width:760px){
+  .grid3{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+  h1{font-size:1.9rem}
+  .mini-grid,.sum-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .brand{font-size:.86rem}
+  .nav a{padding:6px 9px;margin-left:2px;font-size:.8rem}
+  .wrap{padding:0 16px}
+  .status{padding-left:14px}
+  .status::before{display:none}
+}
+/* 嵌入棋类小屋时只保留棋盘内容 */
+html.embed .topbar,html.embed .hero,html.embed footer{display:none}
+html.embed main{padding-top:18px}
+html.embed section{padding-top:20px}
 </style>
+<script>if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add("embed");</script>
 </head>
-<body>
+<body class="mode-game">
 
 <div class="topbar">
   <div class="wrap">
@@ -93,18 +186,22 @@ footer{background:var(--blue-light);text-align:center;padding:30px 20px;font-siz
     <nav class="nav">
       <a href="index.html">首页</a>
       <a href="MLP.html">第二次作业</a>
-      <a href="#top" class="on">和 AI 下围棋</a>
+      <a href="Games.html">返回棋类小屋</a>
     </nav>
   </div>
 </div>
 
 <header class="hero" id="top">
+  <span class="deco leaf leaf-a"></span>
+  <span class="deco leaf leaf-b"></span>
+  <span class="deco dots dots-a"></span>
+  <span class="deco ring"></span>
   <div class="wrap">
     <span class="kicker">AI 小实验 · 人机对弈</span>
     <h1>和 AI 下一盘围棋</h1>
-    <p class="lead">一个跑在浏览器里的小棋室：9 路棋盘，你执黑先走，AI 执白应对。没有服务器、不用登录，落子、提子、终局计算都在这一个页面里完成。下棋途中会有几句小提示，下完一盘还有复盘。</p>
+    <p class="lead">一个跑在浏览器里的小棋室：默认使用正式比赛的 19 路棋盘，也能切到 13 路或 9 路练习。你执黑先走，AI 执白应对。没有服务器、不用登录，落子、提子、终局计算都在这一个页面里完成。下棋途中会有几句小提示，下完一盘一定有胜负总结。</p>
     <div class="chips">
-      <span class="chip">9 路棋盘</span><span class="chip">你执黑 · AI 执白</span>
+      <span class="chip">19 路 · 正规尺寸</span><span class="chip">可切换 9 / 13 路</span><span class="chip">你执黑 · AI 执白</span>
       <span class="chip">三档难度</span><span class="chip">对局提示</span><span class="chip">终局总结</span>
     </div>
     <div class="btns">
@@ -116,13 +213,18 @@ footer{background:var(--blue-light);text-align:center;padding:30px 20px;font-siz
 
 <main class="wrap">
 
-  <section id="how">
+  <div class="mode-switch" id="modeSwitch">
+    <button class="mode-btn on" data-mode="game">对局</button>
+    <button class="mode-btn" data-mode="puzzle">残局</button>
+  </div>
+
+  <section id="how" class="game-only">
     <div class="sec-head"><span class="sec-no">01</span><h2>规则与 AI 的思路</h2></div>
     <p class="sec-desc">棋不复杂，但每一步都按真规则走：棋子靠「气」存活，没气的棋子会被提掉，不能自杀，也不能马上把劫提回来。</p>
     <div class="grid3">
       <div class="card">
         <h3>怎么算赢</h3>
-        <p class="muted">双方连续停一手，对局结束。用简化的中国规则数子：棋子数 + 围住的空点，黑棋贴 6.5 目。终局面板会把明细列出来。</p>
+        <p class="muted">正式比赛用 19×19 棋盘；这里默认 19 路，也能切到 13 路或 9 路。双方连续停一手，或达到手数上限（19 路 400 手），对局自动结束。用简化的中国规则数子：棋子数 + 围住的空点，黑棋贴 6.5 目。终局面板会把明细列出来。</p>
       </div>
       <div class="card">
         <h3>AI 怎么想</h3>
@@ -133,35 +235,44 @@ footer{background:var(--blue-light);text-align:center;padding:30px 20px;font-siz
         <p class="muted">每手之后状态栏给一句形势提醒；想要具体建议，点「给我一点提示」，我会标出一个点并说明为什么。提示次数会记在总结里。</p>
       </div>
     </div>
-    <div class="note">这是一盘练习棋：终局按简化数子估算，没有死子标记功能。若还有明显死棋，建议先把它提掉再停一手，结果会更准。</div>
+    <div class="note">这是一盘练习棋：终局按简化数子估算，没有死子标记功能。不想下完时随时点「结束并总结」也能立刻按当前局面结算；AI 进入收官阶段会提醒你停一手，达到手数上限则自动判胜负。</div>
   </section>
 
-  <section id="game">
+  <section id="game" class="game-only">
     <div class="sec-head"><span class="sec-no">02</span><h2>对局棋盘</h2></div>
-    <p class="sec-desc">选好难度就可以落子了。点棋盘交叉点下棋；「停一手」跳过；「悔棋」退回你上一次落子之前。</p>
+    <p class="sec-desc">先选好难度，再开始落子。棋盘大小也可以在旁边切换；点交叉点下棋，「停一手」跳过，「悔棋」退回上一手，「结束并总结」随时结算胜负。</p>
+
+    <div class="diff-bar card">
+      <div><h3>选择难度</h3><p class="note-line" id="diffDesc">进阶：按气、提子、打吃和连接评分，稳定但不算深。</p></div>
+      <div class="ctrl-row" id="diffRow">
+        <button class="btn sm ghost" data-diff="easy">入门</button>
+        <button class="btn sm on" data-diff="normal">进阶</button>
+        <button class="btn sm ghost" data-diff="hard">挑战</button>
+      </div>
+    </div>
 
     <div class="grid2">
       <div class="card">
-        <div class="board-box" id="boardBox"><canvas id="board" width="520" height="520" aria-label="九路围棋盘，点击交叉点落子"></canvas></div>
+        <div class="board-box" id="boardBox"><canvas id="board" width="640" height="640" aria-label="十九路围棋盘，点击交叉点落子"></canvas></div>
         <div class="status" id="status">正在准备棋盘…</div>
         <div class="ctrl-row">
           <button class="btn sm ghost" id="hintBtn">给我一点提示</button>
           <button class="btn sm ghost" id="passBtn">停一手</button>
           <button class="btn sm ghost" id="undoBtn">悔棋</button>
-          <button class="btn sm ghost" id="endBtn">结束并总结</button>
+          <button class="btn sm" id="endBtn">结束并总结</button>
           <button class="btn sm ghost" id="restartBtn">重新开局</button>
         </div>
         <p class="note-line">蓝色虚线圈是提示位置，小圆点标出最后一手。</p>
       </div>
 
       <div class="card">
-        <h3>难度</h3>
-        <div class="ctrl-row" id="diffRow">
-          <button class="btn sm ghost" data-diff="easy">入门</button>
-          <button class="btn sm on" data-diff="normal">进阶</button>
-          <button class="btn sm ghost" data-diff="hard">挑战</button>
+        <h3>棋盘大小</h3>
+        <div class="ctrl-row" id="sizeRow">
+          <button class="btn sm ghost" data-size="9">9 路</button>
+          <button class="btn sm ghost" data-size="13">13 路</button>
+          <button class="btn sm on" data-size="19">19 路 · 正规</button>
         </div>
-        <p class="note-line" id="diffDesc">进阶：按气、提子、打吃和连接评分，稳定但不算深。</p>
+        <p class="note-line" id="sizeDesc">正式比赛是 19×19；想快一点下完可切到 9 路或 13 路，切换后会重新开局。</p>
 
         <div class="mini-grid">
           <div class="stat">手数<b id="mMoves">0</b></div>
@@ -201,14 +312,76 @@ footer{background:var(--blue-light);text-align:center;padding:30px 20px;font-siz
     </div>
   </section>
 
+  <section id="puzzle" class="puzzle-only">
+    <div class="sec-head"><span class="sec-no">03</span><h2>残局实战 · 从复杂局面下到终局</h2></div>
+    <p class="sec-desc">十关中盘局面，双方已经布下几十颗子，攻防纠缠。你执黑接手，AI 执白应对，从当前局面一直下到终局——双方停一手或到达手数上限后数子判胜负，赢下 AI 即过关。</p>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="pz-head">
+          <span class="pz-badge" id="gpBadge">第 1 关 / 10</span>
+          <span class="muted" id="gpPhase">中盘 · 你执黑先走</span>
+        </div>
+        <div class="pz-goal" id="gpGoal">局面已摆好，轮到你落子。点交叉点下棋，一直下到终局数子。</div>
+        <div class="diff-bar card" style="margin:0 0 12px">
+          <div><h3>残局难度</h3><p class="note-line">AI 在本关的应对强度</p></div>
+          <div class="ctrl-row" id="gpDiffRow">
+            <button class="btn sm ghost" data-gpdiff="easy">入门</button>
+            <button class="btn sm on" data-gpdiff="normal">进阶</button>
+            <button class="btn sm ghost" data-gpdiff="hard">挑战</button>
+          </div>
+        </div>
+        <div class="board-box"><canvas id="gpBoard" width="640" height="640" aria-label="围棋残局棋盘，点击交叉点落子"></canvas></div>
+        <div class="status pz-status" id="gpStatus">正在摆棋…</div>
+        <div class="ctrl-row">
+          <button class="btn sm ghost" id="gpHintBtn">给我一点提示</button>
+          <button class="btn sm ghost" id="gpPassBtn">停一手</button>
+          <button class="btn sm ghost" id="gpUndoBtn">悔棋</button>
+          <button class="btn sm ghost" id="gpRetryBtn">重玩本关</button>
+          <button class="btn sm" id="gpNextBtn" disabled>下一关</button>
+        </div>
+        <p class="note-line">蓝色虚线圈是提示位置，小圆点标出最后一手。终局按简化中国规则数子，黑棋贴 6.5 目；想提前结算可连停两手。</p>
+      </div>
+
+      <div class="card">
+        <h3>关卡进度</h3>
+        <div class="pz-levels" id="gpLevels"></div>
+        <p class="note-line">点圆点可跳到任意一关，赢下 AI 的关卡会变成浅绿。越往后局面越复杂。</p>
+
+        <div class="mini-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+          <div class="stat">已过关<b id="gpSolved">0</b></div>
+          <div class="stat">本关手数<b id="gpMoves">0</b></div>
+          <div class="stat">提示使用<b id="gpHints">0</b></div>
+          <div class="stat">累计用时<b id="gpTime">0:00</b></div>
+        </div>
+
+        <div class="pz-result" id="gpResult">
+          <div class="result" id="gpResultTitle">过关！</div>
+          <p class="muted" id="gpResultText"></p>
+        </div>
+
+        <div class="pz-final" id="gpFinal">
+          <div class="result" id="gpFinalTitle">残局挑战完成</div>
+          <p class="muted" id="gpFinalMeta"></p>
+          <div class="pz-list" id="gpFinalList"></div>
+          <div class="review" id="gpFinalReview"></div>
+          <div class="ctrl-row"><button class="btn sm" id="gpRestartBtn">从第一关重来</button></div>
+        </div>
+
+        <div class="note">实战思路：先照看自己气少的棋块，再去找对手的薄处；把棋子连成有眼的活棋，比散着落下更稳。收官时数一数哪边围的空更多。</div>
+      </div>
+    </div>
+  </section>
+
   <section id="about">
-    <div class="sec-head"><span class="sec-no">03</span><h2>写在最后</h2></div>
+    <div class="sec-head"><span class="sec-no">04</span><h2>写在最后</h2></div>
     <div class="card">
       <ul>
         <li><b>规则是真的：</b>气、提子、禁自杀、简单劫都按围棋规则实现，不是随机摆子。</li>
         <li><b>AI 不联网：</b>所有计算都在浏览器本地完成，点「挑战」也只是多算几步随机模拟。</li>
         <li><b>提示只是辅助：</b>状态栏那句话只提醒明显的事，比如哪块棋快没气了；建议点需要你自己判断要不要听。</li>
         <li><b>复盘看过程：</b>总结里除了胜负，还会记下提子和打吃发生在第几手，方便回看是哪一步开始被动。</li>
+        <li><b>残局练实战：</b>切到「残局」有十关复杂中局，双方各下了几十手，你执黑接手和 AI 下到终局数子，练的是照顾自己的气、抓对手薄处和收官数空。</li>
       </ul>
     </div>
   </section>
@@ -216,27 +389,31 @@ footer{background:var(--blue-light);text-align:center;padding:30px 20px;font-siz
 </main>
 
 <footer>
-  <p><a href="index.html">返回首页</a> · <a href="#top">回到顶部</a> · QQ：2940887141</p>
+  <p><a href="index.html">返回首页</a> · <a href="Games.html">返回棋类小屋</a> · QQ：2940887141</p>
   <p style="margin-top:6px">© 2026 于舒瑄 · AI 小实验 · 和 AI 下一盘围棋</p>
 </footer>
 
 <script>
 "use strict";
 /* ============ 棋盘与规则 ============ */
-var N=9, SIZE=N*N, EMPTY=0, BLACK=1, WHITE=2, KOMI=6.5;
+var N=19, SIZE=N*N, EMPTY=0, BLACK=1, WHITE=2, KOMI=6.5;
+var MAX_MOVES=400, LETTERS="ABCDEFGHJKLMNOPQRST";
 var DIFF_NAME={easy:"入门",normal:"进阶",hard:"挑战"};
 var DIFF_DESC={
   easy:"入门：大多数时候随机落子，偶尔挑一手能吃子的点。",
   normal:"进阶：先按气、提子等挑几个好点，各做 4 轮随机对局模拟，稳当但不算深。",
   hard:"挑战：候选点更多、每点模拟 6 轮，选赢面更高的落点。"
 };
-var NEIGH=[],DIAG=[],STAR=[2*N+2,2*N+6,4*N+4,6*N+2,6*N+6];
-(function(){
+var NEIGH=[],DIAG=[],STAR=[];
+function rebuildGeometry(){
+  NEIGH=[];DIAG=[];STAR=[];
+  var lines=N===9?[2,6]:N===13?[3,6,9]:[3,9,15];
+  for(var a=0;a<lines.length;a++)for(var b=0;b<lines.length;b++)STAR.push(lines[b]*N+lines[a]);
   for(var y=0;y<N;y++)for(var x=0;x<N;x++){
-    var p=y*N+x,a=[];
-    if(x>0)a.push(p-1); if(x<N-1)a.push(p+1);
-    if(y>0)a.push(p-N); if(y<N-1)a.push(p+N);
-    NEIGH[p]=a;
+    var p=y*N+x,arr=[];
+    if(x>0)arr.push(p-1); if(x<N-1)arr.push(p+1);
+    if(y>0)arr.push(p-N); if(y<N-1)arr.push(p+N);
+    NEIGH[p]=arr;
     var ds=[],dd=[[-1,-1],[1,-1],[-1,1],[1,1]];
     for(var k=0;k<4;k++){
       var xx=x+dd[k][0],yy=y+dd[k][1];
@@ -244,7 +421,8 @@ var NEIGH=[],DIAG=[],STAR=[2*N+2,2*N+6,4*N+4,6*N+2,6*N+6];
     }
     DIAG[p]=ds;
   }
-})();
+}
+rebuildGeometry();
 
 function group(b,p){
   var c=b[p];
@@ -317,7 +495,8 @@ function candidates(b,color,ko,extend){
     for(var s=0;s<STAR.length;s++)if(b[STAR[s]]===EMPTY&&pool.indexOf(STAR[s])<0)pool.push(STAR[s]);
     var ownCount=0;
     for(var u=0;u<SIZE;u++)if(b[u]===color)ownCount++;
-    if(ownCount<3&&b[40]===EMPTY&&pool.indexOf(40)<0)pool.push(40);
+    var mid=(((N-1)/2)|0),center=mid*N+mid;
+    if(ownCount<3&&b[center]===EMPTY&&pool.indexOf(center)<0)pool.push(center);
   }
   var out=[];
   for(var i=0;i<pool.length;i++){
@@ -347,8 +526,8 @@ function heuristic(b,p,color,ko){
   s+=own*0.8;
   if(own===0&&r.captured.length===0)s-=enemyAdj*2.2;
   else s-=enemyAdj*0.6;
-  var x=p%N,y=(p/N)|0;
-  s+=(4-(Math.abs(x-4)+Math.abs(y-4))/2)*0.28;
+  var x=p%N,y=(p/N)|0,mid=(N-1)/2;
+  s+=(mid-(Math.abs(x-mid)+Math.abs(y-mid))/2)*0.18;
   return s+(Math.random()-0.5)*1.2;
 }
 
@@ -376,8 +555,9 @@ function scoreBoard(b){
 
 function playout(b0,turn,aiColor){
   var b=new Int8Array(b0),t=turn,passes=0,ko=-1,steps=0;
-  while(passes<2&&steps<2*SIZE){
-    var cand=candidates(b,t,ko,true);
+  var limit=N>=19?130:N>=13?200:2*SIZE;
+  while(passes<2&&steps<limit){
+    var cand=candidates(b,t,ko,false);
     if(cand.length===0){passes++;t=3-t;steps++;continue;}
     var placed=false;
     for(var tries=0;tries<10;tries++){
@@ -410,8 +590,9 @@ function aiDecision(b,color,ko,diff){
   var scored=[];
   for(var j=0;j<cand.length;j++)scored.push({p:cand[j],s:heuristic(b,cand[j],color,ko)});
   scored.sort(function(a,b){return b.s-a.s;});
-  var rounds=diff==="normal"?4:6;
-  var top=scored.slice(0,diff==="normal"?5:6),bp=top[0].p,bw=-1e9;
+  var big=N>=19,rounds=big?(diff==="normal"?2:3):(diff==="normal"?4:6);
+  var topN=big?(diff==="normal"?3:4):(diff==="normal"?5:6);
+  var top=scored.slice(0,topN),bp=top[0].p,bw=-1e9;
   for(var k=0;k<top.length;k++){
     var wins=0,r=tryPlay(b,top[k].p,color,ko);
     if(!r)continue;
@@ -429,7 +610,7 @@ var difficulty="normal",hintsUsed=0,startedAt=0,moveHistory=[],keyEvents=[],move
 var timer=null,session=0;
 
 function $(id){return document.getElementById(id);}
-function coord(p){return String.fromCharCode(65+(p%N))+(((p/N)|0)+1);}
+function coord(p){return LETTERS.charAt(p%N)+(((p/N)|0)+1);}
 function setStatus(html){$("status").innerHTML=html;}
 function flash(msg){setStatus("<b>提示：</b>"+msg+"<br>轮到你了，换一个位置试试。");}
 
@@ -498,6 +679,21 @@ function playHuman(p){
   timer=setTimeout(aiTurn,240);
 }
 
+function aiWantsPass(b,color,ko){
+  if(moveNo<Math.round(MAX_MOVES*0.7))return false;
+  var cand=candidates(b,color,ko,false);
+  if(!cand.length)return true;
+  for(var i=0;i<cand.length;i++){
+    var r=tryPlay(b,cand[i],color,ko);
+    if(r&&r.captured.length)return false;
+  }
+  return true;
+}
+function autoEndCheck(){
+  if(!gameOver&&moveNo>=MAX_MOVES){endGame("达到 "+MAX_MOVES+" 手上限，自动终局");return true;}
+  return false;
+}
+
 function aiTurn(){
   if(gameOver||turn!==WHITE)return;
   thinking=true;
@@ -506,7 +702,8 @@ function aiTurn(){
   var mySession=session;
   setTimeout(function(){
     if(mySession!==session||gameOver)return;
-    var p=aiDecision(board,WHITE,ko,difficulty);
+    var wantPass=aiWantsPass(board,WHITE,ko);
+    var p=wantPass?-1:aiDecision(board,WHITE,ko,difficulty);
     var r=p<0?null:tryPlay(board,p,WHITE,ko);
     moveHistory.push(snapshot());
     if(!r){
@@ -514,7 +711,10 @@ function aiTurn(){
       movesLog.push({no:++moveNo,who:"AI",label:"停一手",cap:0});
       turn=BLACK;thinking=false;
       if(passCount>=2){endGame("双方连续停一手");return;}
-      setStatus("<b>AI：</b>停一手。轮到你了。"+situationHint());
+      if(autoEndCheck())return;
+      setStatus(wantPass
+        ? "<b>AI：</b>觉得可以收官了，先停一手。你可以点「停一手」结束，也可以继续下。"
+        : "<b>AI：</b>停一手。轮到你了。"+situationHint());
       render();return;
     }
     board=new Int8Array(r.board);capW+=r.captured.length;ko=koFrom(r,p);
@@ -523,6 +723,7 @@ function aiTurn(){
     turn=BLACK;thinking=false;
     setStatus("<b>AI：</b>"+coord(p)+"。轮到你了。"+situationHint());
     render();
+    autoEndCheck();
   },20);
 }
 
@@ -563,7 +764,7 @@ function endGame(reason){
   var sc=scoreBoard(board),d=sc.black-sc.white;
   var result=d>0?"你（黑）获胜":d<0?"AI（白）获胜":"平局";
   $("sumResult").textContent=result+" · "+Math.abs(d).toFixed(1)+" 目差";
-  $("sumMeta").textContent="结束原因："+reason+"　难度："+DIFF_NAME[difficulty]+"　提示使用："+hintsUsed+" 次";
+  $("sumMeta").textContent="棋盘："+N+" 路　结束原因："+reason+"　难度："+DIFF_NAME[difficulty]+"　提示使用："+hintsUsed+" 次";
   $("sumMoves").textContent=moveNo;
   $("sumCapB").textContent=capB;
   $("sumCapW").textContent=capW;
@@ -585,6 +786,16 @@ function endGame(reason){
   setTimeout(function(){$("summary").scrollIntoView({behavior:"smooth",block:"start"});},120);
 }
 
+function setSize(size){
+  N=size;SIZE=N*N;MAX_MOVES=N===19?400:N===13?220:160;
+  rebuildGeometry();
+  var cv=$("board");cv.setAttribute("aria-label",N+" 路围棋盘，点击交叉点落子");
+  $("sizeDesc").textContent=N===19
+    ?"正式比赛是 19×19；想快一点下完可切到 9 路或 13 路，切换后会重新开局。"
+    :(N===13?"13 路适合练习布局；切换棋盘会重新开局。":"9 路一盘更短，适合先熟悉提子和终局，切换后会重新开局。");
+  restart();
+}
+
 function restart(){
   session++;
   board=new Int8Array(SIZE);turn=BLACK;ko=-1;capB=0;capW=0;
@@ -592,31 +803,290 @@ function restart(){
   hintsUsed=0;moveHistory=[];keyEvents=[];movesLog=[];startedAt=Date.now();
   if(timer){clearTimeout(timer);timer=null;}
   $("summary").classList.remove("show");
-  setStatus("<b>新的一盘：</b>你执黑先行。"+situationHint());
+  setStatus("<b>新的一盘：</b>"+N+" 路棋盘，你执黑先行；最多 "+MAX_MOVES+" 手会自动结算。"+situationHint());
   render();
+}
+
+/* ============ 围棋残局实战（复杂中局，下到终局数子） ============ */
+function GP(x,y){return y*19+x;}
+/* 每个局面双方已下的子（19 路）；玩家执黑接手。数据由本页规则自我对弈采样，轮到黑走 */
+var GP_POSITIONS=[
+{b:[27,28,42,43,47,61,66,71,73,80,82,155,165,166,167,168,169,183,184,186,202,203,204,205,215,224,237,252,255,256,257,273,275,293,294],w:[29,51,60,62,63,70,72,99,118,137,147,148,154,156,173,174,175,176,191,192,193,194,195,196,211,212,213,214,230,236,253,272,295]},
+{b:[32,53,54,71,72,73,90,121,124,128,143,158,163,186,201,204,254,256,257,273,274,276,281,282,292,293,294,295,301,311,312,314,332,333,334,352],w:[33,52,92,109,110,120,129,140,141,142,159,160,162,164,165,166,167,173,174,178,181,182,185,197,198,199,200,216,255,283,300,302,348,349,350,351,353]},
+{b:[3,15,21,23,35,40,41,42,51,52,61,66,70,71,73,78,79,90,91,99,108,109,113,126,130,131,132,148,149,150,167,168,183,186,203,204,205,206,222,256,292,311,315,330,334],w:[34,47,53,59,60,72,80,89,92,93,94,100,107,110,111,112,118,119,145,184,185,188,207,225,226,274,275,276,277,278,288,293,294,295,312,313,314,328,329,331,332,333,347,349]},
+{b:[22,28,38,40,41,42,43,50,51,52,58,59,60,61,62,69,70,72,80,81,89,90,91,93,99,109,110,129,138,152,153,172,186,190,191,205,209,210,211,228,230,237,248,249,250,269,277,292,333],w:[21,33,39,44,47,54,66,73,74,78,92,114,115,134,137,154,155,156,157,173,174,175,176,177,187,193,194,195,231,236,238,247,256,257,258,275,276,293,294,295,296,312,314,315,332]},
+{b:[20,21,40,41,58,60,61,66,74,77,78,80,98,117,162,163,179,180,182,185,188,199,200,202,216,218,219,220,234,237,238,239,253,256,257,258,261,275,276,279,281,287,289,293,294,299,300,302,307,308,312,318,337],w:[24,39,42,43,52,53,67,68,69,70,71,72,73,86,87,88,89,93,105,106,107,108,118,124,125,127,145,160,167,186,187,189,223,235,242,254,255,260,269,270,272,274,288,291,292,295,301,306,310,338]},
+{b:[20,23,38,39,40,41,42,58,59,60,61,70,71,80,90,92,110,148,153,154,163,164,165,166,168,173,185,186,187,188,192,198,203,204,205,206,207,211,212,223,225,274,296,299,302,306,307,313,320,321,322,332,333,340,351],w:[2,4,21,22,54,57,72,73,77,78,79,91,95,96,97,98,99,116,118,119,127,129,133,134,135,136,137,139,146,147,155,156,157,158,169,174,175,176,177,180,184,193,194,195,199,201,202,213,217,218,222,224,242,276,288,293,294,295,300,301]},
+{b:[8,11,18,27,30,31,40,46,52,53,54,55,59,69,72,78,87,88,89,119,120,121,138,140,141,142,148,157,158,159,160,161,162,163,170,174,178,179,180,182,189,192,198,199,200,202,208,212,216,217,219,220,227,233,234,236,238,254,255,269,270,289,312,313],w:[10,15,16,17,28,35,47,48,49,50,51,60,65,66,67,68,70,71,73,74,75,85,86,101,104,105,106,122,123,129,166,167,168,183,184,185,186,188,193,205,206,215,224,225,237,253,256,257,258,275,276,277,278,288,294,295,296,297,314,331,332]},
+{b:[2,5,6,23,39,42,43,44,46,47,48,58,62,66,67,79,80,99,141,150,151,157,167,168,169,170,180,182,188,197,199,200,201,202,203,204,205,217,218,219,222,223,237,238,239,243,254,255,256,257,264,265,273,276,277,289,291,292,293,294,295,296,301,308,312,313,314,321,328],w:[3,7,10,20,21,22,25,26,29,38,40,41,57,59,60,61,63,65,72,78,81,86,98,118,147,158,159,160,161,162,163,166,174,176,178,179,181,183,184,185,186,187,198,206,207,208,224,225,227,236,244,245,258,259,262,263,282,300,302,303,309,310,311,315,327,329,348]},
+{b:[34,35,45,52,53,54,60,67,71,72,73,77,78,82,86,90,91,92,93,101,105,109,110,111,122,126,128,131,140,145,146,147,158,159,164,166,167,168,169,172,180,184,185,186,187,189,203,204,205,206,207,214,225,226,227,232,233,251,269,274,289,300,308,310,326,327,333,345],w:[47,51,64,65,66,68,69,70,79,83,85,87,88,97,99,100,103,104,112,113,116,118,129,130,135,137,139,148,149,153,154,155,156,157,173,174,176,191,192,193,194,195,209,210,211,213,223,228,230,231,236,248,249,250,255,268,275,287,288,293,294,295,306,307,311,312,313,314,315,330,331,332,346]},
+{b:[4,26,39,45,46,58,59,62,76,77,80,82,84,95,97,101,114,115,116,118,119,121,143,161,162,171,172,173,174,181,187,191,193,194,200,205,206,209,210,211,212,213,214,229,231,232,240,248,249,250,251,266,268,269,271,275,276,285,286,288,289,293,294,295,296,305,306,308,313,324,332,342,343],w:[20,21,22,23,27,38,40,43,44,47,60,61,63,64,65,66,78,79,100,117,120,122,133,134,136,137,138,139,140,141,153,154,155,157,158,160,163,175,176,177,178,179,180,186,188,195,196,197,198,199,207,215,216,217,218,224,233,234,235,236,237,238,239,243,253,254,256,273,274,307,311,312]}
+];
+var GP_TITLES=["星位开局","角落试探","边路爬升","中盘接触","攻守易位","厚势扩张","打入破空","缠绕攻击","官子争夺","终局决战"];
+var GP_DIFF_NAME={easy:"入门",normal:"进阶",hard:"挑战"};
+
+var gpSize=19,gpBoard=new Int8Array(19*19),gpIndex=0;
+var gpDoneFlags=[false,false,false,false,false,false,false,false,false,false];
+var gpSolved=0,gpHints=0,gpMoves=0,gpStarted=Date.now();
+var gpTurn=BLACK,gpOver=false,gpThinking=false,gpPasses=0,gpHintMark=-1,gpLast=-1;
+var gpDiff="normal",gpStack=[],gpTimer=null,gpSession=0,gpLastCap=0;
+function gp$(id){return document.getElementById(id);}
+function gpSetStatus(html){gp$("gpStatus").innerHTML=html;}
+function gpTimeText(){
+  var s=Math.floor((Date.now()-gpStarted)/1000);
+  return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2);
+}
+function gpUpdateStats(){
+  gp$("gpSolved").textContent=gpSolved;
+  gp$("gpMoves").textContent=gpMoves;
+  gp$("gpHints").textContent=gpHints;
+  gp$("gpTime").textContent=gpTimeText();
+}
+function gpRenderLevels(){
+  var h="";
+  for(var i=0;i<GP_POSITIONS.length;i++){
+    var cls=i===gpIndex?"on":(gpDoneFlags[i]?"done":"");
+    h+='<button class="pz-dot '+cls+'" data-gp="'+i+'" title="第 '+(i+1)+' 关">'+ (gpDoneFlags[i]?"✓":(i+1)) +'</button>';
+  }
+  gp$("gpLevels").innerHTML=h;
+}
+function gpUseBoard(fn){
+  // 规则函数读全局 board/N/SIZE，残局固定 19 路；把 gpBoard 注入再取回
+  if(N!==19)setSize(19);
+  var prev=board;board=new Int8Array(gpBoard);
+  try{return fn();}finally{gpBoard=new Int8Array(board);board=prev;}
+}
+function gpSnapshot(){
+  return {board:new Int8Array(gpBoard),turn:gpTurn,moves:gpMoves,passes:gpPasses,
+    hint:gpHintMark,last:gpLast,over:gpOver};
+}
+function gpLoad(i){
+  gpSession++;
+  if(gpTimer){clearTimeout(gpTimer);gpTimer=null;}
+  if(N!==19)setSize(19);
+  gpIndex=Math.max(0,Math.min(GP_POSITIONS.length-1,i));
+  var q=GP_POSITIONS[gpIndex],k;
+  gpBoard=new Int8Array(19*19);
+  for(k=0;k<q.b.length;k++)gpBoard[q.b[k]]=BLACK;
+  for(k=0;k<q.w.length;k++)gpBoard[q.w[k]]=WHITE;
+  gpTurn=BLACK;gpOver=false;gpThinking=false;gpPasses=0;
+  gpHintMark=-1;gpLast=-1;gpMoves=0;gpStack=[];
+  gp$("gpBadge").textContent="第 "+(gpIndex+1)+" 关 / "+GP_POSITIONS.length;
+  gp$("gpPhase").textContent=GP_TITLES[gpIndex]+" · 你执黑先走";
+  gp$("gpGoal").textContent="局面已摆好（黑 "+q.b.length+" 子 · 白 "+q.w.length+" 子），轮到你接手。下到终局数子。";
+  gp$("gpResult").classList.remove("show","success");
+  gp$("gpFinal").classList.remove("show");
+  gp$("gpNextBtn").disabled=!gpDoneFlags[gpIndex];
+  gpSetStatus("<b>第 "+(gpIndex+1)+" 关 · "+GP_TITLES[gpIndex]+"：</b>你执黑接手，点交叉点落子。轮到你了。");
+  gpRenderLevels();gpUpdateStats();gpRender();
+}
+function gpHint(){
+  if(gpOver||gpThinking||gpTurn!==BLACK)return;
+  var p=gpWithBoard(function(){return aiDecision(gpBoard,BLACK,-1,"hard");});
+  if(p<0){gpSetStatus("棋盘已经没有空位了。");return;}
+  gpHintMark=p;gpHints++;
+  var why=gpWithBoard(function(){
+    var r=tryPlay(gpBoard,p,BLACK,-1);
+    if(!r)return "这里不能落子，换一个点。";
+    if(r.captured.length)return "这一手能提掉 "+r.captured.length+" 颗白子，先解掉这块威胁。";
+    var g=group(gpBoard,p);
+    if(g.libs<=2)return "这手补齐自己气的薄弱处，避免被对手打吃。";
+    return "靠近自己的棋落子，把棋连成有眼有气的形状更稳。";
+  });
+  gpSetStatus("<b>提示 · "+gpCoord(p)+"：</b>"+why);
+  gpUpdateStats();gpRender();
+}
+function gpCoord(p){var m=Math.floor((19-1)/2);return LETTERS.charAt(p%19)+(((p/19)|0)+1);}
+function gpWithBoard(fn){
+  // 规则函数读取全局 board/N/SIZE，残局固定 19 路，临时对齐后还原
+  var saved=board,savedN=N,savedSize=SIZE;
+  var ok=true;
+  try{
+    board=new Int8Array(gpBoard);
+    if(N!==19){N=19;SIZE=361;rebuildGeometry();}
+    return fn();
+  }finally{
+    gpBoard=new Int8Array(board);
+    board=saved;N=savedN;SIZE=savedSize;rebuildGeometry();
+  }
+}
+function gpPlay(p){
+  if(gpOver||gpThinking||gpTurn!==BLACK)return;
+  if(p<0||p>=gpSize*gpSize||gpBoard[p]!==EMPTY){gpSetStatus("这里已经有棋子了，换一个空交叉点。");return;}
+  gpStack.push(gpSnapshot());
+  var r=gpWithBoard(function(){return tryPlay(gpBoard,p,BLACK,-1);});
+  if(!r){gpSetStatus("这里不能落子（禁自杀/劫），换一个点。");gpRender();return;}
+  gpBoard=new Int8Array(r.board);gpLast=p;gpHintMark=-1;gpMoves++;gpPasses=0;gpLastCap=r.captured.length;
+  gpTurn=WHITE;gpRender();gpUpdateStats();
+  if(gpMoves>=Math.round(120*1.5)){gpFinish("达到 "+gpMoves+" 手上限，自动终局");return;}
+  gpSetStatus("<b>你：</b>"+gpCoord(p)+(gpLastCap?"，提 "+gpLastCap+" 子":"")+"。AI 正在思考…");
+  gpThinking=true;gpRender();
+  var my=gpSession;
+  gpTimer=setTimeout(function(){
+    if(my!==gpSession||gpOver)return;
+    var mp=gpWithBoard(function(){return aiDecision(gpBoard,WHITE,-1,gpDiff);});
+    if(mp<0){gpThinking=false;gpFinish("AI 无棋可下，终局");return;}
+    var mr=gpWithBoard(function(){return tryPlay(gpBoard,mp,WHITE,-1);});
+    if(!mr){gpThinking=false;gpPasses++;gpTurn=BLACK;gpRender();return;}
+    gpBoard=new Int8Array(mr.board);gpLast=mp;gpMoves++;gpPasses=0;
+    gpThinking=false;gpTurn=BLACK;gpUpdateStats();gpRender();
+    if(gpMoves>=Math.round(120*1.5)){gpFinish("达到 "+gpMoves+" 手上限，自动终局");return;}
+    gpSetStatus("<b>AI：</b>"+gpCoord(mp)+(mr.captured.length?"，提 "+mr.captured.length+" 子":"")+"。轮到你了。");
+  },180);
+}
+function gpPass(){
+  if(gpOver||gpThinking)return;
+  gpStack.push(gpSnapshot());
+  gpPasses++;gpMoves++;gpTurn=WHITE;
+  gpSetStatus("<b>你：</b>停一手。");
+  if(gpPasses>=2){gpFinish("双方连续停一手，终局");return;}
+  gpRender();gpUpdateStats();gpThinking=true;
+  var my=gpSession;
+  gpTimer=setTimeout(function(){
+    if(my!==gpSession||gpOver)return;
+    var mp=gpWithBoard(function(){return aiDecision(gpBoard,WHITE,-1,gpDiff);});
+    if(mp<0){gpThinking=false;gpPasses++;gpTurn=BLACK;if(gpPasses>=2)gpFinish("双方连续停一手，终局");gpRender();return;}
+    var mr=gpWithBoard(function(){return tryPlay(gpBoard,mp,WHITE,-1);});
+    if(!mr){gpThinking=false;gpPasses++;gpTurn=BLACK;if(gpPasses>=2)gpFinish("双方连续停一手，终局");gpRender();return;}
+    gpBoard=new Int8Array(mr.board);gpLast=mp;gpMoves++;gpPasses=0;gpThinking=false;gpTurn=BLACK;
+    gpUpdateStats();gpRender();
+    gpSetStatus("<b>AI：</b>"+gpCoord(mp)+(mr.captured.length?"，提 "+mr.captured.length+" 子":"")+"。轮到你了。");
+  },180);
+}
+function gpUndo(){
+  if(gpThinking||!gpStack.length){gpSetStatus("现在没有可以悔的棋。");return;}
+  var steps=0;
+  while(gpStack.length){
+    var snap=gpStack.pop();
+    gpBoard=new Int8Array(snap.board);gpTurn=snap.turn;gpMoves=snap.moves;
+    gpPasses=snap.passes;gpHintMark=snap.hint;gpLast=snap.last;gpOver=snap.over;
+    steps++;
+    if(gpTurn===BLACK)break;
+  }
+  gp$("gpResult").classList.remove("show");
+  gpSetStatus("已悔 "+steps+" 手，轮到你了。");
+  gpUpdateStats();gpRender();
+}
+function gpFinish(reason){
+  gpOver=true;gpThinking=false;
+  if(gpTimer){clearTimeout(gpTimer);gpTimer=null;}
+  var sc=gpWithBoard(function(){return scoreBoard(gpBoard);});
+  var blackPts=sc.black,whitePts=sc.white;
+  var won=blackPts>whitePts,draw=blackPts===whitePts;
+  if(won&&!gpDoneFlags[gpIndex]){gpDoneFlags[gpIndex]=true;gpSolved++;}
+  var title=draw?"和棋":(won?"你赢了，过关！":"AI 赢了");
+  gp$("gpResultTitle").textContent=title;
+  gp$("gpResultText").textContent="结束原因："+reason+"。黑 "+blackPts.toFixed(1)+" 目（含 "+sc.stonesB+" 子 + "+sc.terrB+" 空），白 "+whitePts.toFixed(1)+" 目（含 "+sc.stonesW+" 子 + "+sc.terrW+" 空 + 贴目 6.5）。"+(won?"这一关拿下！":(draw?"再来一盘分个高下。":"点「悔棋」或「重玩本关」再来。"));
+  gp$("gpResult").classList.add("show");
+  gp$("gpResult").classList.toggle("success",won);
+  gp$("gpNextBtn").disabled=!gpDoneFlags[gpIndex];
+  gpSetStatus("<b>终局：</b>"+title+"　黑 "+blackPts.toFixed(1)+" : 白 "+whitePts.toFixed(1)+"。");
+  if(gpIndex===GP_POSITIONS.length-1)gpShowFinal();
+  gpRenderLevels();gpUpdateStats();gpRender();
+}
+function gpShowFinal(){
+  gp$("gpFinalTitle").textContent=gpSolved===GP_POSITIONS.length?"十关全部拿下！":"残局挑战结束";
+  gp$("gpFinalMeta").textContent="过关 "+gpSolved+" / "+GP_POSITIONS.length+"　提示 "+gpHints+" 次　用时 "+gpTimeText();
+  var h="";
+  for(var i=0;i<GP_POSITIONS.length;i++){
+    h+="第 "+(i+1)+" 关 "+GP_TITLES[i]+"："+(gpDoneFlags[i]?"✓ 通过":"○ 未通过")+"<br>";
+  }
+  gp$("gpFinalList").innerHTML=h;
+  var advice=gpSolved===GP_POSITIONS.length
+    ? "十关复杂中局全部拿下，说明你已经能在乱战里照顾自己的气、抓住对手的薄处，并收好官子。可以回到「对局」从头下一盘完整的。"
+    : "没全过也没关系，点圆点回到没过的关卡再下。复杂局面的关键是：先照看气少的棋块，把棋连成有眼的形状，再到收官时数空。";
+  if(gpHints===0)advice+=" 而且你一次提示都没用，很棒！";
+  gp$("gpFinalReview").innerHTML="<b>复盘一句：</b>"+advice;
+  gp$("gpFinal").classList.add("show");
+}
+function gpNext(){
+  if(!gpDoneFlags[gpIndex])return;
+  if(gpIndex<GP_POSITIONS.length-1)gpLoad(gpIndex+1);
+  else gpShowFinal();
+}
+function gpRestart(){
+  gpDoneFlags=[false,false,false,false,false,false,false,false,false,false];
+  gpSolved=0;gpHints=0;gpStarted=Date.now();
+  gpLoad(0);
+}
+function gpRender(){
+  var cv=gp$("gpBoard"),box=cv.parentElement;
+  var width=Math.max(280,Math.min(box.clientWidth||640,640));
+  var dpr=window.devicePixelRatio||1;
+  cv.style.width=width+"px";cv.style.height=width+"px";
+  cv.width=Math.round(width*dpr);cv.height=Math.round(width*dpr);
+  var g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);
+  var pad=width*0.07,step=(width-2*pad)/(gpSize-1);
+  var wood=g.createLinearGradient(0,0,width,width);
+  wood.addColorStop(0,"#fbf5e6");wood.addColorStop(.5,"#f7eed9");wood.addColorStop(1,"#f2e7cd");
+  g.fillStyle=wood;g.fillRect(0,0,width,width);
+  g.strokeStyle="rgba(150,130,90,.06)";g.lineWidth=1;
+  for(var gr=1;gr<10;gr++){g.beginPath();g.moveTo(0,width*gr/10);g.lineTo(width,width*gr/10);g.stroke();}
+  g.strokeStyle="#9a8763";g.lineWidth=1;
+  for(var i=0;i<gpSize;i++){
+    g.beginPath();g.moveTo(pad,pad+i*step);g.lineTo(pad+(gpSize-1)*step,pad+i*step);g.stroke();
+    g.beginPath();g.moveTo(pad+i*step,pad);g.lineTo(pad+i*step,pad+(gpSize-1)*step);g.stroke();
+  }
+  g.fillStyle="#7d6a4b";
+  for(var s=0;s<4;s++)for(var t=0;t<4;t++){
+    var sx=(3+s*6),sy=(3+t*6);
+    g.beginPath();g.arc(pad+sx*step,pad+sy*step,Math.max(2.4,width*0.0065),0,7);g.fill();
+  }
+  g.fillStyle="#8a7755";g.font=Math.max(9,Math.round(width*0.021))+"px sans-serif";
+  g.textAlign="center";g.textBaseline="middle";
+  for(var c=0;c<gpSize;c++){
+    g.fillText(LETTERS.charAt(c),pad+c*step,pad-step*0.55);
+    g.fillText(String(c+1),pad-step*0.55,pad+c*step);
+  }
+  for(var p=0;p<gpSize*gpSize;p++){
+    if(gpBoard[p]===EMPTY)continue;
+    var x=p%gpSize,y=(p/gpSize)|0,cx=pad+x*step,cy=pad+y*step,r=step*0.45;
+    g.save();
+    g.shadowColor="rgba(30,20,8,.3)";g.shadowBlur=r*0.45;g.shadowOffsetY=r*0.16;
+    g.beginPath();g.arc(cx,cy,r,0,7);
+    var sg=g.createRadialGradient(cx-r*0.35,cy-r*0.4,r*0.1,cx,cy,r*1.1);
+    if(gpBoard[p]===BLACK){sg.addColorStop(0,"#586860");sg.addColorStop(1,"#26352c");}
+    else{sg.addColorStop(0,"#ffffff");sg.addColorStop(1,"#e4eae3");}
+    g.fillStyle=sg;g.fill();g.restore();
+    g.lineWidth=1;g.strokeStyle=gpBoard[p]===BLACK?"#1d2b23":"#c7d0c6";g.stroke();
+  }
+  if(gpLast>=0){
+    var lx=gpLast%gpSize,ly=(gpLast/gpSize)|0;
+    g.beginPath();g.arc(pad+lx*step,pad+ly*step,step*0.15,0,7);
+    g.fillStyle=gpBoard[gpLast]===BLACK?"#fff":"#3f7d62";g.fill();
+  }
+  if(gpHintMark>=0){
+    var hx=gpHintMark%gpSize,hy=(gpHintMark/gpSize)|0;
+    g.beginPath();g.arc(pad+hx*step,pad+hy*step,step*0.36,0,7);
+    g.setLineDash([4,3]);g.lineWidth=2.2;g.strokeStyle="#2f6fed";g.stroke();g.setLineDash([]);
+  }
 }
 
 /* ============ 绘制 ============ */
 function render(){
   var box=$("boardBox"),cv=$("board");
-  var width=Math.max(280,Math.min(box.clientWidth||520,520));
+  var width=Math.max(280,Math.min(box.clientWidth||640,640));
   var dpr=window.devicePixelRatio||1;
   cv.style.width=width+"px";cv.style.height=width+"px";
   cv.width=Math.round(width*dpr);cv.height=Math.round(width*dpr);
   var g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);
   var pad=width*0.075,step=(width-2*pad)/(N-1);
-  g.fillStyle="#f2ddb2";g.fillRect(0,0,width,width);
-  g.strokeStyle="#7a6444";g.lineWidth=1;
+  var wood=g.createLinearGradient(0,0,width,width);
+  wood.addColorStop(0,"#fbf5e6");wood.addColorStop(.5,"#f7eed9");wood.addColorStop(1,"#f2e7cd");
+  g.fillStyle=wood;g.fillRect(0,0,width,width);
+  g.strokeStyle="rgba(150,130,90,.06)";g.lineWidth=1;
+  for(var gr=1;gr<9;gr++){g.beginPath();g.moveTo(0,width*gr/9);g.lineTo(width,width*gr/9);g.stroke();}
+  g.strokeStyle="#9a8763";g.lineWidth=1;
   for(var i=0;i<N;i++){
     g.beginPath();g.moveTo(pad,pad+i*step);g.lineTo(pad+(N-1)*step,pad+i*step);g.stroke();
     g.beginPath();g.moveTo(pad+i*step,pad);g.lineTo(pad+i*step,pad+(N-1)*step);g.stroke();
   }
-  g.fillStyle="#5c4a32";
+  g.fillStyle="#7d6a4b";
   for(var s=0;s<STAR.length;s++){
     var sx=STAR[s]%N,sy=(STAR[s]/N)|0;
     g.beginPath();g.arc(pad+sx*step,pad+sy*step,Math.max(2.4,width*0.008),0,7);g.fill();
   }
-  g.fillStyle="#6b5a3e";g.font=Math.max(10,Math.round(width*0.026))+"px sans-serif";
+  g.fillStyle="#8a7755";g.font=Math.max(10,Math.round(width*0.026))+"px sans-serif";
   g.textAlign="center";g.textBaseline="middle";
   for(var c=0;c<N;c++){
     g.fillText(String.fromCharCode(65+c),pad+c*step,pad-step*0.58);
@@ -624,20 +1094,26 @@ function render(){
   }
   for(var p=0;p<SIZE;p++){
     if(board[p]===EMPTY)continue;
-    var x=p%N,y=(p/N)|0,cx=pad+x*step,cy=pad+y*step,r=step*0.46;
+    var x=p%N,y=(p/N)|0,cx=pad+x*step,cy=pad+y*step,r=step*(N>=19?0.45:0.42);
+    g.save();
+    g.shadowColor="rgba(30,20,8,.35)";g.shadowBlur=r*0.5;g.shadowOffsetY=r*0.18;
     g.beginPath();g.arc(cx,cy,r,0,7);
-    g.fillStyle=board[p]===BLACK?"#242c38":"#fdfdfd";g.fill();
-    g.lineWidth=1;g.strokeStyle=board[p]===BLACK?"#0d1219":"#9aa3ad";g.stroke();
+    var sg=g.createRadialGradient(cx-r*0.35,cy-r*0.4,r*0.1,cx,cy,r*1.1);
+    if(board[p]===BLACK){sg.addColorStop(0,"#77877c");sg.addColorStop(1,"#2b392f");}
+    else{sg.addColorStop(0,"#ffffff");sg.addColorStop(1,"#e6ece6");}
+    g.fillStyle=sg;g.fill();
+    g.restore();
+    g.lineWidth=1;g.strokeStyle=board[p]===BLACK?"#26352c":"#cdd6cd";g.stroke();
   }
   if(lastMove>=0){
     var lx=lastMove%N,ly=(lastMove/N)|0;
     g.beginPath();g.arc(pad+lx*step,pad+ly*step,step*0.16,0,7);
-    g.fillStyle=board[lastMove]===BLACK?"#fff":"#2f6fed";g.fill();
+    g.fillStyle=board[lastMove]===BLACK?"#fff":"#68a98a";g.fill();
   }
   if(hintMark>=0){
     var hx=hintMark%N,hy=(hintMark/N)|0;
     g.beginPath();g.arc(pad+hx*step,pad+hy*step,step*0.35,0,7);
-    g.setLineDash([4,3]);g.lineWidth=2.2;g.strokeStyle="#2f6fed";g.stroke();g.setLineDash([]);
+    g.setLineDash([4,3]);g.lineWidth=2.2;g.strokeStyle="#68a98a";g.stroke();g.setLineDash([]);
   }
   $("mMoves").textContent=moveNo;
   $("mCapB").textContent=capB;
@@ -688,11 +1164,64 @@ function render(){
       });
     })(btns[i]);
   }
+  var sizeBtns=document.querySelectorAll("[data-size]");
+  for(var s=0;s<sizeBtns.length;s++){
+    (function(b){
+      b.addEventListener("click",function(){
+        var size=parseInt(b.getAttribute("data-size"),10);
+        for(var k=0;k<sizeBtns.length;k++)sizeBtns[k].classList.toggle("on",sizeBtns[k]===b);
+        setSize(size);
+      });
+    })(sizeBtns[s]);
+  }
+  var gpdb=document.querySelectorAll("[data-gpdiff]");
+  for(var gd=0;gd<gpdb.length;gd++){
+    (function(btn){
+      btn.addEventListener("click",function(){
+        gpDiff=btn.getAttribute("data-gpdiff");
+        for(var k=0;k<gpdb.length;k++)gpdb[k].classList.toggle("on",gpdb[k]===btn);
+        gpSetStatus("<b>残局难度：</b>"+GP_DIFF_NAME[gpDiff]+"，从下一手起生效。");
+      });
+    })(gpdb[gd]);
+  }
+  var pcv=$("gpBoard");
+  pcv.addEventListener("click",function(e){
+    var r=pcv.getBoundingClientRect();
+    var pad=r.width*0.07,step=(r.width-2*pad)/(gpSize-1);
+    var x=Math.round((e.clientX-r.left-pad)/step);
+    var y=Math.round((e.clientY-r.top-pad)/step);
+    if(x<0||x>=gpSize||y<0||y>=gpSize)return;
+    gpPlay(y*gpSize+x);
+  });
+  $("gpHintBtn").addEventListener("click",gpHint);
+  $("gpPassBtn").addEventListener("click",gpPass);
+  $("gpUndoBtn").addEventListener("click",gpUndo);
+  $("gpRetryBtn").addEventListener("click",function(){gpLoad(gpIndex);});
+  $("gpNextBtn").addEventListener("click",gpNext);
+  $("gpRestartBtn").addEventListener("click",gpRestart);
+  $("gpLevels").addEventListener("click",function(e){
+    var b=e.target&&e.target.closest?e.target.closest("button[data-gp]"):null;
+    if(b)gpLoad(parseInt(b.getAttribute("data-gp"),10));
+  });
   var rt=null;
-  window.addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(render,150);});
+  window.addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(function(){render();gpRender();},150);});
+})();
+
+(function(){
+  var btns=document.querySelectorAll("[data-mode]");
+  function setMode(m){
+    document.body.className=document.body.className.replace(/\bmode-(game|puzzle)\b/g,"");
+    document.body.classList.add("mode-"+m);
+    for(var i=0;i<btns.length;i++)btns[i].classList.toggle("on",btns[i].getAttribute("data-mode")===m);
+  }
+  for(var i=0;i<btns.length;i++){
+    (function(b){b.addEventListener("click",function(){setMode(b.getAttribute("data-mode"));});})(btns[i]);
+  }
 })();
 
 restart();
+gpLoad(0);
+setInterval(gpUpdateStats,1000);
 </script>
 <script>
 /* 线上分享链接带有访问凭证时，让站内文件链接沿用，避免子页面打不开；本地打开时不做任何改动 */

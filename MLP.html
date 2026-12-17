@@ -6,15 +6,24 @@
 <title>MLP 是怎么学出参数的 · 于舒瑄 · 第二次作业</title>
 <style>
 :root{
-  --blue:#2f6fed; --blue-deep:#1f4fbd; --blue-light:#eaf1ff;
-  --orange:#ef7d32; --orange-light:#fff2e5;
-  --text:#1f2733; --gray:#5b6472; --line:#e2e9f6;
-  --bg:#f7f9fe; --card:#fff;
+  --blue:#68a98a; --blue-deep:#3f7d62; --blue-light:#eaf5ed;
+  --orange:#e9a06b; --orange-light:#fff4e8;
+  --text:#30453a; --gray:#77877c; --line:#dfe9df;
+  --bg:#f8fbf6; --card:#fff;
 }
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;color:var(--text);line-height:1.8;background:var(--bg)}
 a{color:inherit}
 @keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.deco{position:absolute;pointer-events:none;z-index:0}
+.leaf{width:34px;height:18px;border:1.5px solid rgba(104,169,138,.38);border-radius:100% 0 100% 0;animation:float 7s ease-in-out infinite}
+.leaf::after{content:"";position:absolute;left:7px;top:8px;width:20px;height:1px;background:rgba(104,169,138,.32);transform:rotate(-18deg)}
+.leaf-a{left:5%;top:42px;transform:rotate(-28deg)}
+.leaf-b{right:7%;top:98px;transform:rotate(152deg);animation-delay:1.4s}
+.dots{width:72px;height:72px;background-image:radial-gradient(rgba(233,160,107,.42) 1.6px,transparent 1.6px);background-size:13px 13px;opacity:.7}
+.dots-a{right:15%;top:30px}
+.ring{width:150px;height:150px;border:1px dashed rgba(104,169,138,.28);border-radius:50%;left:-30px;bottom:-56px}
 .wrap{max-width:1000px;margin:0 auto;padding:0 22px}
 
 /* 顶栏 */
@@ -27,16 +36,18 @@ a{color:inherit}
 .nav a.on{font-weight:600}
 
 /* 封面 */
-.hero{background:linear-gradient(180deg,var(--blue-light),#fff);padding:54px 0 46px;animation:fade .8s ease both}
-.kicker{display:inline-block;background:#fff;border:1px solid #cfdeff;color:var(--blue-deep);border-radius:20px;padding:3px 14px;font-size:.82rem;letter-spacing:1px}
-h1{font-size:2.15rem;line-height:1.35;margin:16px 0 12px;letter-spacing:1px}
+.hero{position:relative;overflow:hidden;background:linear-gradient(155deg,var(--blue-light),#fffdf8 72%);padding:60px 0 48px;animation:fade .8s ease both}
+.hero .wrap{position:relative;z-index:1}
+.hero::after{content:"";position:absolute;right:-60px;top:-90px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle at 35% 35%,rgba(104,169,138,.16),rgba(104,169,138,0) 68%);pointer-events:none}
+.kicker{display:inline-block;background:#fff;border:1px solid #cfe6d6;color:var(--blue-deep);border-radius:20px;padding:3px 14px;font-size:.82rem;letter-spacing:1px}
+h1{font-size:2.15rem;line-height:1.35;margin:16px 0 12px;letter-spacing:1px;color:var(--blue-deep)}
 .lead{color:var(--gray);max-width:760px;font-size:1rem}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
-.chip{background:#fff;border:1px solid #d9e5ff;border-radius:8px;padding:4px 11px;font-size:.82rem;color:var(--blue-deep);font-family:Consolas,Monaco,monospace}
+.chip{background:#fff;border:1px solid #dceee0;border-radius:8px;padding:4px 11px;font-size:.82rem;color:var(--blue-deep);font-family:Consolas,Monaco,monospace}
 .btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
-.btn{display:inline-block;background:var(--blue);color:#fff;text-decoration:none;border:0;border-radius:9px;padding:10px 20px;font-size:.9rem;cursor:pointer;transition:all .25s;font-family:inherit}
-.btn:hover{background:var(--blue-deep);transform:translateY(-2px);box-shadow:0 8px 18px rgba(47,111,237,.22)}
-.btn.ghost{background:#fff;color:var(--blue-deep);border:1px solid #cfdeff}
+.btn{display:inline-block;background:var(--blue);color:#fff;text-decoration:none;border:0;border-radius:11px;padding:10px 20px;font-size:.9rem;cursor:pointer;transition:all .25s;font-family:inherit;box-shadow:0 4px 12px rgba(104,169,138,.16)}
+.btn:hover{background:var(--blue-deep);transform:translateY(-2px);box-shadow:0 8px 18px rgba(104,169,138,.22)}
+.btn.ghost{background:#fff;color:var(--blue-deep);border:1px solid #cfe6d6}
 .btn.ghost:hover{background:var(--blue-light)}
 
 /* 章节 */
@@ -47,29 +58,29 @@ section{padding-top:44px;animation:fade .7s ease both}
 h2{font-size:1.35rem;padding-left:12px;border-left:4px solid var(--blue);line-height:1.4}
 .sec-desc{color:var(--gray);font-size:.94rem;margin:10px 0 20px}
 h3{font-size:1.02rem;margin-bottom:10px;color:var(--text)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;transition:box-shadow .25s}
-.card:hover{box-shadow:0 8px 24px rgba(31,79,189,.08)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;transition:box-shadow .25s}
+.card:hover{box-shadow:0 8px 24px rgba(78,138,105,.08)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .grid2>*,.grid3>*,.panels>*,.steps>*,.metrics>*,.card,.panel{min-width:0}
 .muted{color:var(--gray);font-size:.88rem}
-.formula{background:var(--blue-light);border-radius:9px;padding:12px 16px;font-family:Consolas,Monaco,"Courier New",monospace;font-size:.92rem;color:#173a83;margin:8px 0;overflow-x:auto;white-space:nowrap}
-.note{border-left:3px solid var(--orange);background:var(--orange-light);border-radius:0 8px 8px 0;padding:10px 14px;font-size:.88rem;color:#7a4a1c;margin-top:14px}
+.formula{background:var(--blue-light);border-radius:9px;padding:12px 16px;font-family:Consolas,Monaco,"Courier New",monospace;font-size:.92rem;color:#3d6f55;margin:8px 0;overflow-x:auto;white-space:nowrap}
+.note{border-left:3px solid var(--orange);background:var(--orange-light);border-radius:0 8px 8px 0;padding:10px 14px;font-size:.88rem;color:#8a633c;margin-top:14px}
 
 /* 表格 */
 table{width:100%;border-collapse:collapse;font-size:.9rem}
 th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
-th{color:var(--gray);font-weight:600;background:#fafbff;font-size:.84rem}
+th{color:var(--gray);font-weight:600;background:#f8fbf5;font-size:.84rem}
 td.mono,th.mono{font-family:Consolas,Monaco,monospace}
 tr:last-child td{border-bottom:0}
 .ok{color:var(--blue);font-weight:600}
 .bad{color:var(--orange);font-weight:600}
 
 /* 代码 / 终端 */
-pre{background:#f5f8ff;border:1px solid var(--line);border-radius:9px;padding:16px;overflow-x:auto;max-width:100%;font-family:Consolas,Monaco,"Courier New",monospace;font-size:.82rem;line-height:1.7;color:#26364f}
-pre.term{background:#1d2738;color:#d7e3f7;border-color:#1d2738;font-size:.8rem}
-pre.term .g{color:#8fe0a8}
-pre.term .y{color:#ffd48a}
+pre{background:#f4f9f2;border:1px solid var(--line);border-radius:9px;padding:16px;overflow-x:auto;max-width:100%;font-family:Consolas,Monaco,"Courier New",monospace;font-size:.82rem;line-height:1.7;color:#3b4f43}
+pre.term{background:#2b3b32;color:#dce9dc;border-color:#2b3b32;font-size:.8rem}
+pre.term .g{color:#9ed8b2}
+pre.term .y{color:#f4cf9a}
 .code-tip{font-size:.84rem;color:var(--gray);margin-top:8px}
 
 /* 流程 */
@@ -80,7 +91,7 @@ pre.term .y{color:#ffd48a}
 .step em{font-family:Consolas,Monaco,monospace;font-style:normal;color:var(--blue);font-size:.8rem}
 
 /* 实验室 */
-.lab{background:linear-gradient(180deg,#fff,#f4f8ff);border:1px solid #d9e5ff;border-radius:16px;padding:22px;margin-top:8px}
+.lab{background:linear-gradient(180deg,#fff,#f4faf5);border:1px solid #dceee0;border-radius:20px;padding:24px;margin-top:8px}
 .ctrl{display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:11px;padding:14px 16px}
 .ctrl label{font-size:.86rem;color:var(--gray);margin-right:6px}
 .ctrl input[type=range]{vertical-align:middle;accent-color:var(--blue);cursor:pointer}
@@ -98,7 +109,7 @@ pre.term .y{color:#ffd48a}
 .panel{background:#fff;border:1px solid var(--line);border-radius:11px;padding:16px;min-width:0}
 .panel h3{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .panel h3 span{font-size:.78rem;color:var(--gray);font-weight:400}
-canvas{display:block;width:100%;height:220px;border-radius:8px;background:#fbfcff}
+canvas{display:block;width:100%;height:220px;border-radius:8px;background:#fbfdf8}
 canvas.square{height:auto;aspect-ratio:1/1;width:100%;max-width:340px;margin:0 auto}
 .legend{display:flex;flex-wrap:wrap;gap:10px;font-size:.76rem;color:var(--gray);margin-top:8px}
 .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
@@ -108,7 +119,7 @@ canvas.square{height:auto;aspect-ratio:1/1;width:100%;max-width:340px;margin:0 a
 .sample-pick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .sample-pick button{border:1px solid #d5e0f5;background:#fff;border-radius:7px;padding:5px 12px;font-family:Consolas,Monaco,monospace;font-size:.84rem;cursor:pointer;color:var(--gray)}
 .sample-pick button.on{background:var(--blue);border-color:var(--blue);color:#fff}
-.calc{font-family:Consolas,Monaco,monospace;font-size:.84rem;line-height:2;background:#f7faff;border-radius:8px;padding:12px 14px;overflow-x:auto;white-space:nowrap}
+.calc{font-family:Consolas,Monaco,monospace;font-size:.84rem;line-height:2;background:#f5faf3;border-radius:8px;padding:12px 14px;overflow-x:auto;white-space:nowrap}
 .calc b{color:var(--blue-deep)}
 .param-table td:first-child{font-family:Consolas,Monaco,monospace;color:var(--blue-deep)}
 .network-svg{width:100%;height:auto;display:block}
@@ -133,6 +144,7 @@ footer a:hover{text-decoration:underline}
 
 @media(max-width:760px){
   h1{font-size:1.7rem}
+  .leaf,.dots,.ring{display:none}
   .grid2,.grid3,.panels,.steps,.metrics{grid-template-columns:1fr 1fr}
   .panels{grid-template-columns:1fr}
   .steps{grid-template-columns:1fr 1fr}
@@ -140,9 +152,10 @@ footer a:hover{text-decoration:underline}
   .nav a{margin-left:12px}
 }
 @media(max-width:560px){
-  .topbar .wrap{height:auto;flex-wrap:wrap;gap:2px;padding-top:8px;padding-bottom:8px}
+  .topbar .wrap{height:auto;flex-wrap:wrap;justify-content:center;gap:2px;padding-top:8px;padding-bottom:8px}
   .brand{font-size:.85rem}
-  .nav a{font-size:.82rem;margin-left:14px}
+  .nav{width:100%;justify-content:center}
+  .nav a{font-size:.75rem;margin-left:8px;padding:5px 7px}
   .card,.panel{padding:14px}
   table{font-size:.84rem}
   th,td{padding:7px 6px}
@@ -161,11 +174,16 @@ footer a:hover{text-decoration:underline}
     <nav class="nav">
       <a href="index.html">首页</a>
       <a href="#top" class="on">第二次作业</a>
+      <a href="Games.html">棋类小屋</a>
     </nav>
   </div>
 </div>
 
 <header class="hero" id="top">
+  <span class="deco leaf leaf-a"></span>
+  <span class="deco leaf leaf-b"></span>
+  <span class="deco dots dots-a"></span>
+  <span class="deco ring"></span>
   <div class="wrap">
     <span class="kicker">人工智能概论 · 第二次作业 · 第二篇 15 节</span>
     <h1>MLP 是怎么「学」出参数的</h1>
@@ -204,21 +222,21 @@ footer a:hover{text-decoration:underline}
         <h3>输入空间里的四个点</h3>
         <svg viewBox="0 0 320 250" class="network-svg" aria-label="XOR 四点示意图">
           <rect x="0" y="0" width="320" height="250" fill="#ffffff"/>
-          <line x1="50" y1="205" x2="290" y2="205" stroke="#9fb0cc" stroke-width="1.5"/>
-          <line x1="50" y1="205" x2="50" y2="25" stroke="#9fb0cc" stroke-width="1.5"/>
-          <line x1="50" y1="115" x2="290" y2="115" stroke="#e2e9f6" stroke-width="1"/>
-          <line x1="170" y1="25" x2="170" y2="205" stroke="#e2e9f6" stroke-width="1"/>
-          <text x="296" y="210" font-size="13" fill="#5b6472">x₁</text>
-          <text x="38" y="20" font-size="13" fill="#5b6472">x₂</text>
-          <text x="44" y="222" font-size="12" fill="#5b6472">0</text>
-          <text x="164" y="222" font-size="12" fill="#5b6472">1</text>
-          <text x="32" y="120" font-size="12" fill="#5b6472">1</text>
-          <circle cx="50" cy="205" r="9" fill="#2f6fed"/><text x="65" y="190" font-size="12" fill="#1f2733">[0,0] → 0</text>
-          <circle cx="50" cy="115" r="9" fill="#ef7d32"/><text x="65" y="110" font-size="12" fill="#1f2733">[0,1] → 1</text>
-          <circle cx="170" cy="205" r="9" fill="#ef7d32"/><text x="185" y="200" font-size="12" fill="#1f2733">[1,0] → 1</text>
-          <circle cx="170" cy="115" r="9" fill="#2f6fed"/><text x="185" y="110" font-size="12" fill="#1f2733">[1,1] → 0</text>
-          <line x1="58" y1="197" x2="162" y2="123" stroke="#b9c8e4" stroke-width="1.5" stroke-dasharray="5 5"/>
-          <text x="50" y="242" font-size="11.5" fill="#5b6472">同类点位于对角，直线无能为力</text>
+          <line x1="50" y1="205" x2="290" y2="205" stroke="#a9beb0" stroke-width="1.5"/>
+          <line x1="50" y1="205" x2="50" y2="25" stroke="#a9beb0" stroke-width="1.5"/>
+          <line x1="50" y1="115" x2="290" y2="115" stroke="#dfe9df" stroke-width="1"/>
+          <line x1="170" y1="25" x2="170" y2="205" stroke="#dfe9df" stroke-width="1"/>
+          <text x="296" y="210" font-size="13" fill="#77877c">x₁</text>
+          <text x="38" y="20" font-size="13" fill="#77877c">x₂</text>
+          <text x="44" y="222" font-size="12" fill="#77877c">0</text>
+          <text x="164" y="222" font-size="12" fill="#77877c">1</text>
+          <text x="32" y="120" font-size="12" fill="#77877c">1</text>
+          <circle cx="50" cy="205" r="9" fill="#68a98a"/><text x="65" y="190" font-size="12" fill="#30453a">[0,0] → 0</text>
+          <circle cx="50" cy="115" r="9" fill="#e9a06b"/><text x="65" y="110" font-size="12" fill="#30453a">[0,1] → 1</text>
+          <circle cx="170" cy="205" r="9" fill="#e9a06b"/><text x="185" y="200" font-size="12" fill="#30453a">[1,0] → 1</text>
+          <circle cx="170" cy="115" r="9" fill="#68a98a"/><text x="185" y="110" font-size="12" fill="#30453a">[1,1] → 0</text>
+          <line x1="58" y1="197" x2="162" y2="123" stroke="#cbded0" stroke-width="1.5" stroke-dasharray="5 5"/>
+          <text x="50" y="242" font-size="11.5" fill="#77877c">同类点位于对角，直线无能为力</text>
         </svg>
       </div>
     </div>
@@ -234,26 +252,26 @@ footer a:hover{text-decoration:underline}
         <h3>结构示意</h3>
         <svg viewBox="0 0 460 250" class="network-svg" aria-label="2-2-1 MLP 结构图">
           <rect x="0" y="0" width="460" height="250" fill="#ffffff"/>
-          <g stroke="#c9d6ee" stroke-width="1.5">
+          <g stroke="#cfe0d1" stroke-width="1.5">
             <line x1="80" y1="70" x2="230" y2="70"/><line x1="80" y1="70" x2="230" y2="180"/>
             <line x1="80" y1="180" x2="230" y2="70"/><line x1="80" y1="180" x2="230" y2="180"/>
             <line x1="230" y1="70" x2="380" y2="125"/><line x1="230" y1="180" x2="380" y2="125"/>
           </g>
-          <g fill="#eaf1ff" stroke="#2f6fed" stroke-width="2">
+          <g fill="#eaf5ed" stroke="#68a98a" stroke-width="2">
             <circle cx="65" cy="70" r="19"/><circle cx="65" cy="180" r="19"/>
             <circle cx="230" cy="70" r="21"/><circle cx="230" cy="180" r="21"/>
-            <circle cx="380" cy="125" r="21" fill="#fff2e5" stroke="#ef7d32"/>
+            <circle cx="380" cy="125" r="21" fill="#fff4e8" stroke="#e9a06b"/>
           </g>
-          <g font-size="14" fill="#1f4fbd" text-anchor="middle" font-family="Consolas,monospace">
+          <g font-size="14" fill="#3f7d62" text-anchor="middle" font-family="Consolas,monospace">
             <text x="65" y="75">x₁</text><text x="65" y="185">x₂</text>
             <text x="230" y="76">h₁</text><text x="230" y="186">h₂</text>
-            <text x="380" y="131" fill="#b45b18">ŷ</text>
+            <text x="380" y="131" fill="#b9793f">ŷ</text>
           </g>
-          <g font-size="12" fill="#5b6472" text-anchor="middle">
+          <g font-size="12" fill="#77877c" text-anchor="middle">
             <text x="65" y="32">输入层</text><text x="230" y="32">隐藏层</text><text x="380" y="88">输出层</text>
             <text x="145" y="52">W₁, b₁</text><text x="310" y="88">W₂, b₂</text>
           </g>
-          <text x="230" y="232" font-size="11.5" fill="#5b6472" text-anchor="middle">隐藏层先做非线性变换，输出层再给出属于类别 1 的概率</text>
+          <text x="230" y="232" font-size="11.5" fill="#77877c" text-anchor="middle">隐藏层先做非线性变换，输出层再给出属于类别 1 的概率</text>
         </svg>
       </div>
       <div class="card">
@@ -383,7 +401,7 @@ def train(epochs=1500, lr=0.05, seed=2):
         <div class="panel">
           <h3>Loss 曲线 <span>纵轴：二元交叉熵；圆点 = 当前轮次</span></h3>
           <canvas id="lossCv"></canvas>
-          <div class="legend"><span><i style="background:#2f6fed"></i>训练损失</span><span><i style="background:#ef7d32"></i>当前轮次</span><span id="lossNote"></span></div>
+          <div class="legend"><span><i style="background:#68a98a"></i>训练损失</span><span><i style="background:#e9a06b"></i>当前轮次</span><span id="lossNote"></span></div>
         </div>
 
         <div class="panel">
@@ -401,12 +419,12 @@ def train(epochs=1500, lr=0.05, seed=2):
             <g id="netLines"></g>
             <g id="netNodes"></g>
             <g id="netLabels"></g>
-            <g font-size="12" fill="#5b6472" text-anchor="middle">
+            <g font-size="12" fill="#77877c" text-anchor="middle">
               <text x="65" y="32">输入层</text><text x="230" y="32">隐藏层</text><text x="390" y="32">输出层</text>
             </g>
           </svg>
           <div class="legend">
-            <span><i style="background:#2f6fed"></i>正权重</span><span><i style="background:#ef7d32"></i>负权重</span>
+            <span><i style="background:#68a98a"></i>正权重</span><span><i style="background:#e9a06b"></i>负权重</span>
             <span>节点内数字 = 当前样本的激活值</span>
           </div>
         </div>
@@ -418,7 +436,7 @@ def train(epochs=1500, lr=0.05, seed=2):
             <label>分类阈值</label><input type="range" id="thrRange" min="0.05" max="0.95" step="0.01" value="0.5">
             <span class="mono" id="thrVal" style="color:var(--blue-deep)">0.50</span>
           </div>
-          <div class="legend"><span><i style="background:#2f6fed"></i>判为 0</span><span><i style="background:#ef7d32"></i>判为 1</span><span>颜色越深 = 越确信；白线 = 阈值边界</span></div>
+          <div class="legend"><span><i style="background:#68a98a"></i>判为 0</span><span><i style="background:#e9a06b"></i>判为 1</span><span>颜色越深 = 越确信；白线 = 阈值边界</span></div>
         </div>
 
         <div class="panel">
@@ -495,7 +513,7 @@ const Y = [0,1,1,0];
 const PARAM_NAMES = ["w₁₁","w₁₂","w₂₁","w₂₂","b₁","b₂","v₁","v₂","c"];
 const PARAM_DESC = ["x₁→h₁ 权重","x₁→h₂ 权重","x₂→h₁ 权重","x₂→h₂ 权重",
                     "h₁ 偏置","h₂ 偏置","h₁→输出 权重","h₂→输出 权重","输出偏置"];
-const COLORS = ["#2f6fed","#5b8cf8","#1f4fbd","#7aa5ff","#ef7d32","#f3a35f","#b45b18","#ffc48a"];
+const COLORS = ["#68a98a","#5b8cf8","#3f7d62","#7aa5ff","#e9a06b","#f3a35f","#b9793f","#ffc48a"];
 
 function makeLCG(seed){
   let s = seed >>> 0;
@@ -643,14 +661,14 @@ function drawLoss(){
   ctx.fillText(String(data.epochs), w-pad.r-28, h-8);
   const px = e => pad.l + (w-pad.l-pad.r)*e/data.epochs;
   const py = v => pad.t + (h-pad.t-pad.b)*(1-Math.min(1,v/maxY));
-  ctx.strokeStyle = "#2f6fed"; ctx.lineWidth = 2.2; ctx.beginPath();
+  ctx.strokeStyle = "#68a98a"; ctx.lineWidth = 2.2; ctx.beginPath();
   const step = Math.max(1, Math.floor(data.epochs/w));
   for(let e=0;e<=data.epochs;e+=step){ const x=px(e), y=py(data.losses[e]); e===0?ctx.moveTo(x,y):ctx.lineTo(x,y); }
   ctx.lineTo(px(data.epochs),py(data.losses[data.epochs]));
   ctx.stroke();
-  ctx.strokeStyle = "#ef7d32"; ctx.setLineDash([4,4]); ctx.lineWidth = 1;
+  ctx.strokeStyle = "#e9a06b"; ctx.setLineDash([4,4]); ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(px(cur),pad.t); ctx.lineTo(px(cur),h-pad.b); ctx.stroke(); ctx.setLineDash([]);
-  ctx.fillStyle = "#ef7d32"; ctx.beginPath(); ctx.arc(px(cur),py(data.losses[cur]),5,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle = "#e9a06b"; ctx.beginPath(); ctx.arc(px(cur),py(data.losses[cur]),5,0,Math.PI*2); ctx.fill();
 }
 
 function drawParams(){
@@ -671,7 +689,7 @@ function drawParams(){
     ctx.fillText(val.toFixed(1),2,y+4);
   }
   const zeroY = pad.t+(h-pad.t-pad.b)*(hi/(hi-lo));
-  ctx.strokeStyle="#c9d6ee"; ctx.beginPath(); ctx.moveTo(pad.l,zeroY); ctx.lineTo(w-pad.r,zeroY); ctx.stroke();
+  ctx.strokeStyle="#cfe0d1"; ctx.beginPath(); ctx.moveTo(pad.l,zeroY); ctx.lineTo(w-pad.r,zeroY); ctx.stroke();
   const px = e => pad.l+(w-pad.l-pad.r)*e/data.epochs;
   const py = v => pad.t+(h-pad.t-pad.b)*(hi-v)/(hi-lo);
   idx.forEach((j,k)=>{
@@ -680,7 +698,7 @@ function drawParams(){
     for(let e=0;e<=data.epochs;e+=step){ const x=px(e),y=py(data.snaps[e][j]); e===0?ctx.moveTo(x,y):ctx.lineTo(x,y); }
     ctx.lineTo(px(data.epochs),py(data.snaps[data.epochs][j])); ctx.stroke();
   });
-  ctx.strokeStyle="#ef7d32"; ctx.setLineDash([4,4]); ctx.lineWidth=1;
+  ctx.strokeStyle="#e9a06b"; ctx.setLineDash([4,4]); ctx.lineWidth=1;
   ctx.beginPath(); ctx.moveTo(px(cur),pad.t); ctx.lineTo(px(cur),h-pad.b); ctx.stroke(); ctx.setLineDash([]);
   const names = ["w₁₁","w₁₂","w₂₁","w₂₂","b₁","b₂","v₁","v₂","c"];
   $("paramLegend").innerHTML = idx.map((j,k)=>'<span><i style="background:'+COLORS[k]+'"></i>'+names[j]+'</span>').join("");
@@ -689,11 +707,11 @@ function drawParams(){
 function drawNetwork(p){
   const f = forward(p, X[sample]);
   const nodes = [
-    {x:65,y:70,r:19,t:X[sample][0].toFixed(0),fill:"#eaf1ff",stroke:"#2f6fed"},
-    {x:65,y:180,r:19,t:X[sample][1].toFixed(0),fill:"#eaf1ff",stroke:"#2f6fed"},
-    {x:230,y:70,r:21,t:f.h1.toFixed(2),fill:"#eaf1ff",stroke:"#2f6fed"},
-    {x:230,y:180,r:21,t:f.h2.toFixed(2),fill:"#eaf1ff",stroke:"#2f6fed"},
-    {x:390,y:125,r:21,t:f.y.toFixed(2),fill:"#fff2e5",stroke:"#ef7d32"}
+    {x:65,y:70,r:19,t:X[sample][0].toFixed(0),fill:"#eaf5ed",stroke:"#68a98a"},
+    {x:65,y:180,r:19,t:X[sample][1].toFixed(0),fill:"#eaf5ed",stroke:"#68a98a"},
+    {x:230,y:70,r:21,t:f.h1.toFixed(2),fill:"#eaf5ed",stroke:"#68a98a"},
+    {x:230,y:180,r:21,t:f.h2.toFixed(2),fill:"#eaf5ed",stroke:"#68a98a"},
+    {x:390,y:125,r:21,t:f.y.toFixed(2),fill:"#fff4e8",stroke:"#e9a06b"}
   ];
   const links = [
     {a:0,b:2,val:p[0],lx:145,ly:58},{a:0,b:3,val:p[1],lx:140,ly:135},
@@ -706,19 +724,19 @@ function drawNetwork(p){
   links.forEach(l=>{
     const A=nodes[l.a],B=nodes[l.b];
     const width = 1.2 + 5.5*Math.abs(l.val)/maxAbs;
-    const color = l.val>=0 ? "#2f6fed" : "#ef7d32";
+    const color = l.val>=0 ? "#68a98a" : "#e9a06b";
     svg += '<line x1="'+A.x+'" y1="'+A.y+'" x2="'+B.x+'" y2="'+B.y+'" stroke="'+color+'" stroke-width="'+width.toFixed(2)+'" opacity="0.75"/>';
     svg += '<text x="'+l.lx+'" y="'+l.ly+'" font-size="11" font-family="Consolas,monospace" fill="'+color+'" text-anchor="middle">'+fmt(l.val,2)+'</text>';
   });
   $("netLines").innerHTML = svg;
   $("netNodes").innerHTML = nodes.map(n =>
     '<circle cx="'+n.x+'" cy="'+n.y+'" r="'+n.r+'" fill="'+n.fill+'" stroke="'+n.stroke+'" stroke-width="2"/>'+
-    '<text x="'+n.x+'" y="'+(n.y+4)+'" font-size="12" font-family="Consolas,monospace" fill="#1f2733" text-anchor="middle">'+n.t+'</text>'
+    '<text x="'+n.x+'" y="'+(n.y+4)+'" font-size="12" font-family="Consolas,monospace" fill="#30453a" text-anchor="middle">'+n.t+'</text>'
   ).join("");
   $("netLabels").innerHTML =
-    '<text x="230" y="112" font-size="11" fill="#5b6472" text-anchor="middle">b₁ = '+fmt(p[4],2)+' , '+fmt(p[5],2)+'</text>'+
-    '<text x="390" y="170" font-size="11" fill="#5b6472" text-anchor="middle">c = '+fmt(p[8],2)+'</text>'+
-    '<text x="230" y="238" font-size="11" fill="#5b6472" text-anchor="middle">当前样本 ['+X[sample][0]+', '+X[sample][1]+'] ，目标 y = '+Y[sample]+'</text>';
+    '<text x="230" y="112" font-size="11" fill="#77877c" text-anchor="middle">b₁ = '+fmt(p[4],2)+' , '+fmt(p[5],2)+'</text>'+
+    '<text x="390" y="170" font-size="11" fill="#77877c" text-anchor="middle">c = '+fmt(p[8],2)+'</text>'+
+    '<text x="230" y="238" font-size="11" fill="#77877c" text-anchor="middle">当前样本 ['+X[sample][0]+', '+X[sample][1]+'] ，目标 y = '+Y[sample]+'</text>';
 }
 
 function lerp(a,b,t){ return [Math.round(a[0]+(b[0]-a[0])*t),Math.round(a[1]+(b[1]-a[1])*t),Math.round(a[2]+(b[2]-a[2])*t)]; }
@@ -760,12 +778,12 @@ function drawBoundary(p){
   for(let i=0;i<4;i++){
     const cx=mapX(X[i][0]), cy=mapY(X[i][1]);
     ctx.beginPath(); ctx.arc(cx,cy,8,0,Math.PI*2);
-    ctx.fillStyle = Y[i]===1 ? "#ef7d32" : "#2f6fed"; ctx.fill();
+    ctx.fillStyle = Y[i]===1 ? "#e9a06b" : "#68a98a"; ctx.fill();
     ctx.lineWidth=2.5; ctx.strokeStyle="#fff"; ctx.stroke();
-    ctx.fillStyle="#1f2733"; ctx.font="11px Consolas,monospace";
+    ctx.fillStyle="#30453a"; ctx.font="11px Consolas,monospace";
     ctx.fillText(X[i][0]+","+X[i][1], cx+11, cy-8);
   }
-  ctx.fillStyle="#5b6472"; ctx.font="11px Consolas,monospace";
+  ctx.fillStyle="#77877c"; ctx.font="11px Consolas,monospace";
   ctx.fillText("x₁ →", w-42, h-8);
 }
 
@@ -776,9 +794,9 @@ function drawHidden(p){
     g += '<line x1="40" y1="'+y+'" x2="240" y2="'+y+'" stroke="#e6edf9" stroke-width="1"/>';
     g += '<line x1="'+v+'" y1="20" x2="'+v+'" y2="200" stroke="#e6edf9" stroke-width="1"/>';
   }
-  g += '<line x1="40" y1="200" x2="248" y2="200" stroke="#9fb0cc" stroke-width="1.5"/>';
-  g += '<line x1="40" y1="200" x2="40" y2="14" stroke="#9fb0cc" stroke-width="1.5"/>';
-  g += '<text x="252" y="204" font-size="12" fill="#5b6472">h₁</text><text x="26" y="14" font-size="12" fill="#5b6472">h₂</text>';
+  g += '<line x1="40" y1="200" x2="248" y2="200" stroke="#a9beb0" stroke-width="1.5"/>';
+  g += '<line x1="40" y1="200" x2="40" y2="14" stroke="#a9beb0" stroke-width="1.5"/>';
+  g += '<text x="252" y="204" font-size="12" fill="#77877c">h₁</text><text x="26" y="14" font-size="12" fill="#77877c">h₂</text>';
   g += '<text x="34" y="216" font-size="11" fill="#8a96a8">0</text><text x="234" y="216" font-size="11" fill="#8a96a8">1</text>';
   $("hiddenGrid").innerHTML = g;
   // 输出层分界线：v1*h1 + v2*h2 + c = 0
@@ -791,17 +809,17 @@ function drawHidden(p){
     }
   }
   $("hiddenLine").innerHTML = pts.length>1
-    ? '<polyline points="'+pts.map(q=>q[0].toFixed(1)+","+q[1].toFixed(1)).join(" ")+'" fill="none" stroke="#2f6fed" stroke-width="2" stroke-dasharray="6 4"/>'
+    ? '<polyline points="'+pts.map(q=>q[0].toFixed(1)+","+q[1].toFixed(1)).join(" ")+'" fill="none" stroke="#68a98a" stroke-width="2" stroke-dasharray="6 4"/>'
     : '<text x="140" y="120" font-size="11" fill="#8a96a8" text-anchor="middle">分界线暂不在 [0,1] 范围内</text>';
   let dots = "";
   for(let i=0;i<4;i++){
     const f = forward(p,X[i]);
     const cx = 40+200*f.h1, cy = 200-180*f.h2;
-    const color = Y[i]===1 ? "#ef7d32" : "#2f6fed";
+    const color = Y[i]===1 ? "#e9a06b" : "#68a98a";
     dots += '<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="7" fill="'+color+'" stroke="#fff" stroke-width="2"/>';
-    dots += '<text x="'+(cx+10).toFixed(1)+'" y="'+(cy-7).toFixed(1)+'" font-size="11" font-family="Consolas,monospace" fill="#1f2733">'+X[i][0]+''+X[i][1]+'</text>';
+    dots += '<text x="'+(cx+10).toFixed(1)+'" y="'+(cy-7).toFixed(1)+'" font-size="11" font-family="Consolas,monospace" fill="#30453a">'+X[i][0]+''+X[i][1]+'</text>';
   }
-  dots += '<text x="140" y="238" font-size="11" fill="#5b6472" text-anchor="middle">四个点在隐藏空间中的新位置 · 虚线为输出层分界</text>';
+  dots += '<text x="140" y="238" font-size="11" fill="#77877c" text-anchor="middle">四个点在隐藏空间中的新位置 · 虚线为输出层分界</text>';
   $("hiddenDots").innerHTML = dots;
 }
 
@@ -838,7 +856,7 @@ function renderTexts(p){
     line("h₂", "σ(z₂)", f.h2) +
     line("z₃", fmt(f.h1,3)+"×("+fmt(p[6],3)+") + "+fmt(f.h2,3)+"×("+fmt(p[7],3)+") + "+fmt(p[8],3), f.z3) +
     line("ŷ", "σ(z₃)", f.y) +
-    '<div style="margin-top:8px;color:#5b6472">目标 y = '+Y[sample]+' ，误差 ŷ − y = <b>'+fmt(f.y-Y[sample],4)+'</b>（反向传播的起点）</div>';
+    '<div style="margin-top:8px;color:#77877c">目标 y = '+Y[sample]+' ，误差 ŷ − y = <b>'+fmt(f.y-Y[sample],4)+'</b>（反向传播的起点）</div>';
 
   // 实验提示
   let msg;

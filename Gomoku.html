@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>和 AI 下一盘五子棋 · 于舒瑄 · AI 小实验</title>
+<style>
+:root{
+  --green:#68a98a; --green-deep:#3f7d62; --mint:#eaf5ed; --cream:#fffaf1;
+  --peach:#e9a06b; --peach-light:#fff4e8; --text:#30453a; --gray:#77877c; --line:#dfe9df;
+  --shadow:0 8px 26px rgba(78,138,105,.08);
+  --shadow-up:0 16px 38px rgba(78,138,105,.14);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;color:var(--text);line-height:1.8;
+  background:var(--cream);
+  background-image:radial-gradient(900px 420px at 50% -6%,#e6f4ea 0%,rgba(230,244,234,0) 70%),
+                   radial-gradient(620px 320px at 96% 18%,#fff0df 0%,rgba(255,240,223,0) 72%)}
+a{color:inherit}
+@keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+
+/* 装饰 */
+.deco{position:absolute;pointer-events:none;z-index:0}
+.leaf{width:36px;height:19px;border:1.5px solid rgba(104,169,138,.38);border-radius:100% 0 100% 0;animation:float 7s ease-in-out infinite}
+.leaf::after{content:"";position:absolute;left:8px;top:9px;width:21px;height:1px;background:rgba(104,169,138,.32);transform:rotate(-18deg)}
+.leaf-a{left:5%;top:48px;transform:rotate(-28deg)}
+.leaf-b{right:7%;top:110px;transform:rotate(152deg);animation-delay:1.4s}
+.leaf-c{left:11%;bottom:36px;transform:rotate(22deg);animation-delay:2.1s}
+.dots{width:78px;height:78px;background-image:radial-gradient(rgba(233,160,107,.42) 1.6px,transparent 1.6px);background-size:13px 13px;opacity:.7}
+.dots-a{right:17%;top:38px}
+.dots-b{left:8%;bottom:18px;opacity:.45}
+.ring{width:158px;height:158px;border:1px dashed rgba(104,169,138,.28);border-radius:50%}
+.ring-a{right:-28px;bottom:-58px}
+
+/* 顶栏 */
+.topbar{background:rgba(255,255,255,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;box-shadow:0 1px 12px rgba(78,138,105,.05)}
+.topbar .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.brand{font-size:.98rem;font-weight:700;letter-spacing:.5px;color:var(--green-deep)}
+.brand span{color:var(--peach);margin:0 2px}
+.nav{display:flex;align-items:center;gap:4px}
+.nav a{font-size:.87rem;text-decoration:none;color:var(--gray);padding:7px 13px;border-radius:9px;transition:all .22s;white-space:nowrap}
+.nav a:hover{color:var(--green-deep);background:var(--mint)}
+.nav a.on{color:var(--green-deep);background:var(--mint);font-weight:600}
+
+/* Hero */
+.hero{position:relative;overflow:hidden;background:linear-gradient(150deg,#edf7ef 0%,#f8fcf5 52%,#fffdf8 100%);padding:60px 0 52px;animation:fade .8s ease both;border-bottom:1px solid var(--line)}
+.hero::after{content:"";position:absolute;right:-50px;top:-80px;width:330px;height:330px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,rgba(104,169,138,.16),rgba(104,169,138,0) 68%);pointer-events:none}
+.hero .wrap{position:relative;z-index:1}
+.kicker{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid #cfe6d6;color:var(--green-deep);
+  border-radius:30px;padding:5px 15px;font-size:.78rem;letter-spacing:1px;box-shadow:var(--shadow)}
+.kicker::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(104,169,138,.14)}
+h1{font-size:2.5rem;line-height:1.3;margin:18px 0 12px;letter-spacing:.5px;font-weight:800;
+  background:linear-gradient(100deg,#2c4638,#3f7d62);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--gray);max-width:800px;font-size:1.02rem;line-height:1.9}
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}
+.chip{background:rgba(255,255,255,.85);border:1px solid #dceee0;border-radius:9px;padding:5px 12px;font-size:.8rem;color:var(--green-deep);font-family:Consolas,Monaco,monospace}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.btn{display:inline-block;background:linear-gradient(135deg,var(--green),var(--green-deep));color:#fff;text-decoration:none;border:0;
+  border-radius:11px;padding:11px 23px;font-size:.92rem;font-weight:600;cursor:pointer;transition:all .25s;font-family:inherit;box-shadow:0 6px 16px rgba(104,169,138,.24)}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(104,169,138,.3)}
+.btn.ghost{background:#fff;color:var(--green-deep);border:1px solid #cfe6d6;box-shadow:none;font-weight:500}
+.btn.ghost:hover{background:var(--mint);box-shadow:0 6px 16px rgba(104,169,138,.12)}
+.btn.sm{padding:8px 13px;font-size:.82rem}
+.btn.on{background:var(--green-deep);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+
+main{padding:18px 0 56px;position:relative;z-index:1}
+section{padding-top:46px;animation:fade .7s ease both}
+.sec-head{display:flex;align-items:center;gap:13px;margin-bottom:10px}
+.sec-no{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:30px;padding:0 9px;
+  background:var(--mint);color:var(--green-deep);border-radius:9px;font-family:Consolas,Monaco,monospace;font-size:.85rem;font-weight:700;letter-spacing:1px}
+h2{font-size:1.5rem;line-height:1.4;font-weight:700;letter-spacing:.3px;color:var(--green-deep)}
+h3{font-size:1.05rem;margin-bottom:10px;font-weight:650}
+.sec-desc{color:var(--gray);font-size:.95rem;margin:10px 0 22px;line-height:1.9}
+
+.card{background:var(--card,#fff);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow);transition:box-shadow .25s,transform .25s}
+.card:hover{box-shadow:var(--shadow-up)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,.88fr);gap:18px;align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card,.grid2>*,.grid3>*,.board-box{min-width:0}
+.muted{color:var(--gray);font-size:.9rem;line-height:1.85}
+ul{padding-left:22px;font-size:.93rem;color:var(--gray)}
+li{margin-bottom:8px}
+li b{color:var(--text)}
+.note{border-left:3px solid var(--peach);background:linear-gradient(90deg,var(--peach-light),#fff);
+  border-radius:0 10px 10px 0;padding:11px 15px;font-size:.88rem;color:#8a633c;margin-top:16px}
+
+/* 棋盘 */
+#game .card{padding:18px}
+.board-box{width:100%;display:flex;justify-content:center;position:relative}
+canvas#board{max-width:100%;height:auto;border-radius:14px;box-shadow:0 12px 28px rgba(104,86,55,.16);cursor:pointer;touch-action:manipulation}
+.status{position:relative;background:linear-gradient(135deg,var(--mint),#f5faf3);border:1px solid #dceee0;
+  border-radius:11px;padding:12px 15px 12px 42px;font-size:.9rem;color:var(--green-deep);margin:16px 0;min-height:60px;line-height:1.7}
+.status::before{content:"";position:absolute;left:16px;top:22px;width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(104,169,138,.14)}
+.status b{color:var(--green-deep)}
+.ctrl-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.mini-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:14px 0}
+.stat{background:var(--mint);border:1px solid var(--line);border-radius:10px;padding:9px 8px;font-size:.78rem;color:var(--gray);text-align:center}
+.stat b{display:block;color:var(--green-deep);font-size:1.2rem;font-family:Consolas,Monaco,monospace;margin-top:2px}
+.moves{font-family:Consolas,Monaco,monospace;font-size:.8rem;line-height:1.95;max-height:190px;overflow:auto;background:var(--mint);
+  border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:#5c6f61}
+.moves span{color:var(--gray)}
+.note-line{font-size:.86rem;color:var(--gray);margin-top:11px}
+
+/* 对局 / 残局 切换 */
+.mode-switch{display:inline-flex;gap:6px;background:#fff;border:1px solid var(--line);border-radius:14px;
+  padding:6px;box-shadow:var(--shadow);margin:10px 0 6px}
+.mode-btn{border:0;background:transparent;border-radius:10px;padding:9px 22px;font-size:.92rem;font-weight:600;
+  color:var(--gray);cursor:pointer;font-family:inherit;transition:.22s}
+.mode-btn:hover{color:var(--green-deep);background:var(--mint)}
+.mode-btn.on{background:linear-gradient(135deg,var(--green),var(--green-deep));color:#fff;box-shadow:0 6px 16px rgba(104,169,138,.22)}
+body.mode-game .puzzle-only{display:none}
+body.mode-puzzle .game-only{display:none}
+.diff-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  margin:0 0 16px;padding:14px 18px}
+.diff-bar h3{margin-bottom:4px}
+
+/* 残局破解 */
+.pz-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.pz-badge{display:inline-flex;align-items:center;background:var(--peach-light);border:1px solid #f2d9bd;
+  color:#a36837;border-radius:8px;padding:3px 11px;font-size:.78rem;font-weight:600}
+.pz-levels{display:flex;gap:6px;margin-top:8px}
+.pz-dot{width:28px;height:28px;border-radius:50%;border:1px solid #d6e5d9;background:#fff;
+  color:var(--gray);font-size:.76rem;font-family:Consolas,Monaco,monospace;cursor:pointer;transition:.2s}
+.pz-dot:hover{border-color:var(--green);transform:translateY(-1px)}
+.pz-dot.on{background:var(--green);border-color:var(--green);color:#fff}
+.pz-dot.done{background:var(--mint);border-color:#9eccb0;color:var(--green-deep);font-weight:700}
+.pz-goal{background:linear-gradient(135deg,var(--peach-light),#fff);border-left:3px solid var(--peach);
+  border-radius:0 10px 10px 0;padding:10px 14px;font-size:.9rem;color:#8a633c;margin-bottom:12px}
+.pz-status{border:1px solid #f0dcc5;background:#fffaf3;color:#8a633c}
+.pz-status::before{background:var(--peach);box-shadow:0 0 0 4px rgba(233,160,107,.15)}
+.pz-result{display:none;border:1px solid #cfe6d6;border-radius:14px;padding:16px 18px;
+  background:linear-gradient(150deg,#fff,#f4faf5);margin-top:16px}
+.pz-result.show{display:block;animation:fade .45s ease both}
+.pz-result b{color:var(--green-deep)}
+.pz-result.success{border-color:#f0dcc5;background:linear-gradient(150deg,#fffdf8,var(--peach-light))}
+.pz-final{display:none;margin-top:18px;border:1px solid #cfe6d6;border-radius:14px;padding:18px;
+  background:linear-gradient(150deg,#fff,#f2faf4)}
+.pz-final.show{display:block;animation:fade .45s ease both}
+.pz-final .result{font-size:1.3rem}
+.pz-list{font-size:.9rem;color:var(--gray);margin-top:10px}
+
+/* 总结 */
+.summary{display:none;margin-top:20px;border:1px solid #cfe6d6;border-radius:18px;padding:24px;background:linear-gradient(160deg,#fff,#f4faf5);box-shadow:var(--shadow)}
+.summary.show{display:block;animation:fade .5s ease both}
+.result{font-size:1.6rem;font-weight:750;color:var(--green-deep);margin-bottom:4px}
+.sum-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:16px 0}
+.review{background:var(--mint);border-radius:10px;padding:14px 16px;font-size:.92rem;color:#35694f;margin-top:14px;line-height:1.8}
+.key-list{font-size:.9rem;color:var(--gray);padding-left:22px;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:14px}
+th,td{padding:9px 11px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--gray);font-weight:600;background:var(--mint);font-size:.83rem}
+tr:last-child td{border-bottom:0}
+footer{background:linear-gradient(180deg,var(--mint),#f7fbf5);text-align:center;padding:32px 20px;font-size:.88rem;color:var(--gray);border-top:1px solid var(--line);position:relative;z-index:1}
+footer a{color:var(--green-deep);text-decoration:none;margin:0 6px}
+footer a:hover{text-decoration:underline}
+
+@media(max-width:900px){
+  .grid2{grid-template-columns:1fr}
+  .leaf,.dots,.ring{display:none}
+}
+@media(max-width:760px){
+  .grid3{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+  h1{font-size:1.9rem}
+  .mini-grid,.sum-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .brand{font-size:.86rem}
+  .nav a{padding:6px 9px;margin-left:1px;font-size:.78rem}
+  .wrap{padding:0 16px}
+  .status{padding-left:14px}
+  .status::before{display:none}
+}
+@media(max-width:560px){
+  .topbar .wrap{height:auto;flex-wrap:wrap;justify-content:center;padding:8px 0;gap:2px}
+  .nav{width:100%;justify-content:center}
+  .nav a{font-size:.74rem;padding:5px 7px;margin:0}
+}
+/* 嵌入棋类小屋时只保留棋盘内容 */
+html.embed .topbar,html.embed .hero,html.embed footer{display:none}
+html.embed main{padding-top:18px}
+html.embed section{padding-top:20px}
+</style>
+<script>if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add("embed");</script>
+</head>
+<body class="mode-game">
+
+<div class="topbar">
+  <div class="wrap">
+    <div class="brand">于舒瑄 <span>·</span> 我用 AI 做了什么</div>
+    <nav class="nav">
+      <a href="index.html">首页</a>
+      <a href="MLP.html">第二次作业</a>
+      <a href="Games.html">返回棋类小屋</a>
+    </nav>
+  </div>
+</div>
+
+<header class="hero" id="top">
+  <span class="deco leaf leaf-a"></span>
+  <span class="deco leaf leaf-b"></span>
+  <span class="deco leaf leaf-c"></span>
+  <span class="deco dots dots-a"></span>
+  <span class="deco dots dots-b"></span>
+  <span class="deco ring ring-a"></span>
+  <div class="wrap">
+    <span class="kicker">AI 小实验 · 五子连珠</span>
+    <h1>和 AI 下一盘五子棋</h1>
+    <p class="lead">标准 15×15 棋盘，你执黑先走，AI 执白应对。规则简单：横、竖、斜任意方向先连成五子就赢。不用登录、不联网，落子、判断胜负和复盘全在这一个页面里完成。</p>
+    <div class="chips">
+      <span class="chip">15 × 15</span><span class="chip">你执黑 · AI 执白</span>
+      <span class="chip">三档难度</span><span class="chip">对局提示</span><span class="chip">终局总结</span>
+      <span class="chip">10 关复杂残局实战</span>
+    </div>
+    <div class="btns">
+      <a class="btn" href="#game">开始对局</a>
+      <a class="btn ghost" href="#puzzle">残局实战</a>
+      <a class="btn ghost" href="#how">看看规则</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="mode-switch" id="modeSwitch">
+    <button class="mode-btn on" data-mode="game">对局</button>
+    <button class="mode-btn" data-mode="puzzle">残局</button>
+  </div>
+
+  <section id="how" class="game-only">
+    <div class="sec-head"><span class="sec-no">01</span><h2>规则与 AI 的思路</h2></div>
+    <p class="sec-desc">五子棋不需要记复杂规则，但想赢要靠“活三”“活四”这些形状。AI 也是按同样的形状在打分。</p>
+    <div class="grid3">
+      <div class="card">
+        <h3>怎么算赢</h3>
+        <p class="muted">棋盘为标准的 15 路。横、竖、斜任一方向连续五个或更多同色棋子即获胜；棋盘下满仍无人连五则为和棋。这里采用自由规则，不启用禁手。</p>
+      </div>
+      <div class="card">
+        <h3>AI 怎么想</h3>
+        <p class="muted">入门档偶尔随手下；进阶档给每个空点按“连子长度 + 两头是否畅通”打分，同时防住你的威胁；挑战档还会多看一层你的最佳应手。</p>
+      </div>
+      <div class="card">
+        <h3>提示多不多</h3>
+        <p class="muted">每手之后状态栏给一句形势提醒；想要具体建议，点「给我一点提示」，我会圈出一个点并说明它是进攻还是防守。提示次数会记在总结里。</p>
+      </div>
+    </div>
+    <div class="note">练习用的轻量 AI，不是比赛级引擎。想赢它，关键是让自己的三连两头都通，同时早点堵住它的活三。</div>
+  </section>
+
+  <section id="game" class="game-only">
+    <div class="sec-head"><span class="sec-no">02</span><h2>对局棋盘</h2></div>
+    <p class="sec-desc">先选好难度，再开始落子。点棋盘交叉点下棋；「悔棋」退回你上一次落子之前；「结束并总结」随时按当前局面结算。</p>
+
+    <div class="diff-bar card">
+      <div><h3>选择难度</h3><p class="note-line" id="diffDesc">进阶：按连子长度、两头通畅度打分，同时防住你的进攻。</p></div>
+      <div class="ctrl-row" id="diffRow">
+        <button class="btn sm ghost" data-diff="easy">入门</button>
+        <button class="btn sm on" data-diff="normal">进阶</button>
+        <button class="btn sm ghost" data-diff="hard">挑战</button>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="board-box" id="boardBox"><canvas id="board" width="640" height="640" aria-label="十五路五子棋盘，点击交叉点落子"></canvas></div>
+        <div class="status" id="status">正在准备棋盘…</div>
+        <div class="ctrl-row">
+          <button class="btn sm ghost" id="hintBtn">给我一点提示</button>
+          <button class="btn sm ghost" id="undoBtn">悔棋</button>
+          <button class="btn sm" id="endBtn">结束并总结</button>
+          <button class="btn sm ghost" id="restartBtn">重新开局</button>
+        </div>
+        <p class="note-line">蓝色虚线圈是提示位置，小圆点标出最后一手；获胜时五颗棋子会被一条线连起来。</p>
+      </div>
+
+      <div class="card">
+        <div class="mini-grid">
+          <div class="stat">手数<b id="mMoves">0</b></div>
+          <div class="stat">提示<b id="mHints">0</b></div>
+          <div class="stat">你的最长连子<b id="mMaxB">0</b></div>
+          <div class="stat">AI 最长连子<b id="mMaxW">0</b></div>
+        </div>
+
+        <h3>棋谱</h3>
+        <div class="moves" id="moves"><span>对局开始后，这里会记下每一手。</span></div>
+        <div class="ctrl-row">
+          <button class="btn sm ghost" id="toTopBtn">回到棋盘</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="summary" id="summary">
+      <div class="result" id="sumResult">对局结束</div>
+      <p class="muted" id="sumMeta"></p>
+      <div class="sum-grid">
+        <div class="stat">总手数<b id="sumMoves">0</b></div>
+        <div class="stat">提示使用<b id="sumHints">0</b></div>
+        <div class="stat">用时<b id="sumTime">0:00</b></div>
+        <div class="stat">你的先手<b id="sumFirst">是</b></div>
+      </div>
+      <table>
+        <tr><th>复盘明细</th><th>你（黑）</th><th>AI（白）</th></tr>
+        <tr><td>最长连子</td><td id="sumMaxB">0</td><td id="sumMaxW">0</td></tr>
+        <tr><td>关键威胁次数</td><td id="sumThreatB">0</td><td id="sumThreatW">0</td></tr>
+        <tr><td>结果</td><td id="sumYou">—</td><td id="sumAi">—</td></tr>
+      </table>
+      <h3 style="margin-top:16px">关键节点</h3>
+      <ul class="key-list" id="sumKeys"><li>这盘没有出现活四或五连。</li></ul>
+      <div class="review" id="sumReview"></div>
+      <div class="ctrl-row"><button class="btn" id="againBtn">再下一盘</button></div>
+    </div>
+  </section>
+
+  <section id="puzzle" class="puzzle-only">
+    <div class="sec-head"><span class="sec-no">03</span><h2>残局实战 · 从复杂局面下到分胜负</h2></div>
+    <p class="sec-desc">十关中盘局面，双方已经下了二三十手，棋子多、攻防纠缠。你执黑接手，AI 执白应对，从当前局面一直下到有人连成五子才算这关结束——赢下 AI 即过关，输了或和了可以重来。</p>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="pz-head">
+          <span class="pz-badge" id="pzBadge">第 1 关 / 10</span>
+          <span class="muted" id="pzPhase">中盘 · 你执黑先走</span>
+        </div>
+        <div class="pz-goal" id="pzGoal">局面已摆好，轮到你落子。点交叉点下棋，一直下到分出胜负。</div>
+        <div class="diff-bar card" style="margin:0 0 12px">
+          <div><h3>残局难度</h3><p class="note-line">AI 在本关的应对强度</p></div>
+          <div class="ctrl-row" id="pzDiffRow">
+            <button class="btn sm ghost" data-pzdiff="easy">入门</button>
+            <button class="btn sm on" data-pzdiff="normal">进阶</button>
+            <button class="btn sm ghost" data-pzdiff="hard">挑战</button>
+          </div>
+        </div>
+        <div class="board-box"><canvas id="pzBoard" width="640" height="640" aria-label="五子棋残局棋盘，点击交叉点落子"></canvas></div>
+        <div class="status pz-status" id="pzStatus">正在摆棋…</div>
+        <div class="ctrl-row">
+          <button class="btn sm ghost" id="pzHintBtn">给我一点提示</button>
+          <button class="btn sm ghost" id="pzUndoBtn">悔棋</button>
+          <button class="btn sm ghost" id="pzRetryBtn">重玩本关</button>
+          <button class="btn sm" id="pzNextBtn" disabled>下一关</button>
+        </div>
+        <p class="note-line">蓝色虚线圈是提示位置，小圆点标出最后一手，五连时会被一条线连起来。悔棋退回你上一次落子之前；若下到 60 手仍无人连五，按局面形状分判定胜负。</p>
+      </div>
+
+      <div class="card">
+        <h3>关卡进度</h3>
+        <div class="pz-levels" id="pzLevels"></div>
+        <p class="note-line">点圆点可跳到任意一关，赢下 AI 的关卡会变成浅绿。越往后局面越复杂。</p>
+
+        <div class="mini-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+          <div class="stat">已过关<b id="pzSolved">0</b></div>
+          <div class="stat">本关手数<b id="pzMoves">0</b></div>
+          <div class="stat">提示使用<b id="pzHints">0</b></div>
+          <div class="stat">累计用时<b id="pzTime">0:00</b></div>
+        </div>
+
+        <div class="pz-result" id="pzResult">
+          <div class="result" id="pzResultTitle">破解成功！</div>
+          <p class="muted" id="pzResultText"></p>
+        </div>
+
+        <div class="pz-final" id="pzFinal">
+          <div class="result" id="pzFinalTitle">残局挑战完成</div>
+          <p class="muted" id="pzFinalMeta"></p>
+          <div class="pz-list" id="pzFinalList"></div>
+          <div class="review" id="pzFinalReview"></div>
+          <div class="ctrl-row"><button class="btn sm" id="pzRestartBtn">从第一关重来</button></div>
+        </div>
+
+        <div class="note">实战思路：接手后先看清双方最接近成五的那条线，能连五就立刻连，对手有四连就先挡。局面复杂时优先做“两头都空”的活三。</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="sec-head"><span class="sec-no">04</span><h2>写在最后</h2></div>
+    <div class="card">
+      <ul>
+        <li><b>规则是真的：</b>横竖斜五连即胜，棋盘下满无人连五则和棋；不启用禁手。</li>
+        <li><b>AI 不联网：</b>所有判断都在浏览器本地完成，点「挑战」也只是多看一层，不会偷偷查棋谱。</li>
+        <li><b>提示只是辅助：</b>状态栏那句话只提醒明显的威胁；具体建议圈点需要你自己判断是否照下。</li>
+        <li><b>复盘看过程：</b>总结里会记下活四、五连出现在第几手，方便回看是哪一步开始被压制。</li>
+        <li><b>残局练乱战：</b>第三节的十关是双方各下了二三十手的复杂中局，棋子多、攻防纠缠。你执黑接手，和 AI 一直下到连五分胜负，练的是在乱战里先找成五、再堵对手四连的判断。</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p><a href="index.html">返回首页</a> · <a href="Games.html">返回棋类小屋</a> · QQ：2940887141</p>
+  <p style="margin-top:6px">© 2026 于舒瑄 · AI 小实验 · 和 AI 下一盘五子棋</p>
+</footer>
+
+<script>
+"use strict";
+/* ============ 棋盘与规则 ============ */
+var N=15, SIZE=N*N, EMPTY=0, BLACK=1, WHITE=2;
+var LETTERS="ABCDEFGHJKLMNOP";
+var DIRS=[[1,0],[0,1],[1,1],[1,-1]];
+var STAR=[];
+(function(){
+  var pts=[3,11];
+  for(var a=0;a<pts.length;a++)for(var b=0;b<pts.length;b++)STAR.push(pts[b]*N+pts[a]);
+  STAR.push(7*N+7);
+})();
+var DIFF_NAME={easy:"入门",normal:"进阶",hard:"挑战"};
+var DIFF_DESC={
+  easy:"入门：大多数时候随手下，偶尔会挡一下你的三连。",
+  normal:"进阶：按连子长度和两头通畅度打分，同时防住你的进攻。",
+  hard:"挑战：候选点更多，还会再看一层你的最佳应手，选攻守最稳的一点。"
+};
+
+function inBoard(x,y){return x>=0&&x<N&&y>=0&&y<N;}
+function coord(p){return LETTERS.charAt(p%N)+(((p/N)|0)+1);}
+function neighborSet(b,range){
+  var near=new Uint8Array(SIZE),any=false;
+  for(var p=0;p<SIZE;p++)if(b[p]!==EMPTY){
+    any=true;var x=p%N,y=(p/N)|0;
+    for(var dy=-range;dy<=range;dy++)for(var dx=-range;dx<=range;dx++){
+      if(!dx&&!dy)continue;
+      var nx=x+dx,ny=y+dy;
+      if(inBoard(nx,ny))near[ny*N+nx]=1;
+    }
+  }
+  var out=[];
+  if(!any){out.push(7*N+7);return out;}
+  for(var q=0;q<SIZE;q++)if(near[q]&&b[q]===EMPTY)out.push(q);
+  if(!out.length)for(var r=0;r<SIZE;r++)if(b[r]===EMPTY)out.push(r);
+  return out;
+}
+
+function lineCount(b,p,color,dx,dy){
+  var x=p%N,y=(p/N)|0,f=0,bk=0,i,nx,ny;
+  for(i=1;i<N;i++){nx=x+dx*i;ny=y+dy*i;if(!inBoard(nx,ny)||b[ny*N+nx]!==color)break;f++;}
+  for(i=1;i<N;i++){nx=x-dx*i;ny=y-dy*i;if(!inBoard(nx,ny)||b[ny*N+nx]!==color)break;bk++;}
+  var open=0;
+  nx=x+dx*(f+1);ny=y+dy*(f+1);
+  if(inBoard(nx,ny)&&b[ny*N+nx]===EMPTY)open++;
+  nx=x-dx*(bk+1);ny=y-dy*(bk+1);
+  if(inBoard(nx,ny)&&b[ny*N+nx]===EMPTY)open++;
+  return {len:f+bk+1,open:open};
+}
+
+function patternScore(len,open){
+  if(len>=5)return 1000000;
+  if(open>=2){
+    if(len===4)return 100000;
+    if(len===3)return 12000;
+    if(len===2)return 900;
+    if(len===1)return 70;
+  }
+  if(open===1){
+    if(len===4)return 12000;
+    if(len===3)return 1600;
+    if(len===2)return 240;
+    if(len===1)return 35;
+  }
+  return 0;
+}
+
+function evalPoint(b,p,color){
+  if(b[p]!==EMPTY)return -1e9;
+  var b2=new Int8Array(b),total=0;b2[p]=color;
+  for(var d=0;d<DIRS.length;d++){
+    var info=lineCount(b2,p,color,DIRS[d][0],DIRS[d][1]);
+    total+=patternScore(info.len,info.open);
+  }
+  return total;
+}
+
+function findWin(b,p,color){
+  for(var d=0;d<DIRS.length;d++){
+    var dx=DIRS[d][0],dy=DIRS[d][1],x=p%N,y=(p/N)|0,cells=[p],i,nx,ny;
+    for(i=1;i<N;i++){nx=x+dx*i;ny=y+dy*i;if(!inBoard(nx,ny)||b[ny*N+nx]!==color)break;cells.push(ny*N+nx);}
+    for(i=1;i<N;i++){nx=x-dx*i;ny=y-dy*i;if(!inBoard(nx,ny)||b[ny*N+nx]!==color)break;cells.unshift(ny*N+nx);}
+    if(cells.length>=5)return cells;
+  }
+  return null;
+}
+
+function longestRun(b,color){
+  var best=0;
+  for(var p=0;p<SIZE;p++)if(b[p]===color){
+    for(var d=0;d<DIRS.length;d++){
+      var dx=DIRS[d][0],dy=DIRS[d][1],x=p%N,y=(p/N)|0,n=1,i,nx,ny;
+      for(i=1;i<N;i++){nx=x+dx*i;ny=y+dy*i;if(!inBoard(nx,ny)||b[ny*N+nx]!==color)break;n++;}
+      if(n>best)best=n;
+    }
+  }
+  return best;
+}
+
+function bestImmediateScore(b,color){
+  var cand=neighborSet(b,1),best=0;
+  for(var i=0;i<cand.length;i++){var s=evalPoint(b,cand[i],color);if(s>best)best=s;}
+  return best;
+}
+
+function aiDecision(b,color,diff){
+  var cand=neighborSet(b,diff==="hard"?2:1);
+  if(!cand.length)return -1;
+  if(diff==="easy"&&Math.random()<0.35)return cand[(Math.random()*cand.length)|0];
+  var opp=3-color,scored=[],weight=diff==="hard"?1.05:0.92;
+  for(var i=0;i<cand.length;i++){
+    var atk=evalPoint(b,cand[i],color),def=evalPoint(b,cand[i],opp);
+    scored.push({p:cand[i],s:atk+def*weight+(Math.random()*(diff==="hard"?3:8))});
+  }
+  scored.sort(function(a,b){return b.s-a.s;});
+  if(diff!=="hard")return scored[0].p;
+  var top=scored.slice(0,4),bestP=top[0].p,bestV=-1e9;
+  for(var k=0;k<top.length;k++){
+    var b2=new Int8Array(b);b2[top[k].p]=color;
+    var oc=neighborSet(b2,1),oppBest=0;
+    for(var j=0;j<oc.length;j++){var os=evalPoint(b2,oc[j],opp);if(os>oppBest)oppBest=os;}
+    var val=top[k].s-oppBest*0.72;
+    if(val>bestV){bestV=val;bestP=top[k].p;}
+  }
+  return bestP;
+}
+
+/* ============ 对局状态 ============ */
+var board=new Int8Array(SIZE),turn=BLACK,hintMark=-1,lastMove=-1,winLine=null;
+var moveNo=0,gameOver=false,thinking=false,difficulty="normal",hintsUsed=0;
+var startedAt=0,moveStack=[],movesLog=[],keyEvents=[],threatB=0,threatW=0,timer=null,session=0;
+
+function $(id){return document.getElementById(id);}
+function setStatus(html){$("status").innerHTML=html;}
+function flash(msg){setStatus("<b>提示：</b>"+msg+"<br>换一个空交叉点试试。");}
+function snapshot(){
+  return {board:new Int8Array(board),turn:turn,lastMove:lastMove,moveNo:moveNo,
+    hintsUsed:hintsUsed,movesLog:movesLog.slice(),keyEvents:keyEvents.slice(),threatB:threatB,threatW:threatW};
+}
+function restore(s){
+  board=new Int8Array(s.board);turn=s.turn;lastMove=s.lastMove;moveNo=s.moveNo;
+  hintsUsed=s.hintsUsed;movesLog=s.movesLog.slice();keyEvents=s.keyEvents.slice();
+  threatB=s.threatB;threatW=s.threatW;gameOver=false;winLine=null;hintMark=-1;
+}
+
+function situationHint(){
+  var mine=bestImmediateScore(board,BLACK),theirs=bestImmediateScore(board,WHITE);
+  if(mine>=100000)return "你可以直接连成五子，别错过！";
+  if(theirs>=100000)return "AI 已经形成五连威胁，必须马上挡。";
+  if(theirs>=10000)return "AI 的手里有活四了，注意堵住两头。";
+  if(mine>=10000)return "你有一个活四机会，好好利用。";
+  if(theirs>=1200)return "AI 的三连在长，记得早点拦一下。";
+  if(mine>=1200)return "你的三连不错，试着把两头都留空。";
+  return "落子尽量连着自己的棋，同时别让 AI 轻松连三。";
+}
+
+function hintReason(p){
+  var atk=evalPoint(board,p,BLACK),def=evalPoint(board,p,WHITE);
+  if(atk>=100000)return "这一手直接五连，立刻获胜。";
+  if(def>=100000)return "这里不挡，AI 下一手就五连了。";
+  if(atk>=10000)return "这手能做成活四，两头都能成五，很难防。";
+  if(def>=10000)return "AI 在这里要做活四，先堵住最关键。";
+  if(atk>=1200)return "形成一个两头畅通的三连，后面有后手。";
+  if(def>=1200)return "挡住 AI 的活三，别让它顺利长起来。";
+  return "靠近自己的棋子落子，慢慢把线连起来。";
+}
+
+function place(p,color){
+  if(gameOver||board[p]!==EMPTY||turn!==color)return false;
+  var power=evalPoint(board,p,color);
+  moveStack.push(snapshot());
+  board[p]=color;moveNo++;lastMove=p;hintMark=-1;
+  var who=color===BLACK?"你":"AI";
+  movesLog.push({no:moveNo,who:who,label:coord(p)});
+  if(power>=100000)keyEvents.push("第 "+moveNo+" 手"+who+"在 "+coord(p)+" 连成五子");
+  else if(power>=10000){
+    keyEvents.push("第 "+moveNo+" 手"+who+"在 "+coord(p)+" 做出活四");
+    if(color===BLACK)threatB++;else threatW++;
+  }
+  var win=findWin(board,p,color);
+  if(win){winLine=win;render();endGame(color);return true;}
+  if(moveNo>=SIZE){render();endGame(0);return true;}
+  turn=3-color;
+  render();
+  return true;
+}
+
+function playHuman(p){
+  if(gameOver||thinking||turn!==BLACK)return;
+  if(board[p]!==EMPTY){flash("这里已经有棋子了。");return;}
+  place(p,BLACK);
+  if(!gameOver){
+    setStatus("<b>你：</b>"+coord(p)+"。AI 正在思考…");
+    timer=setTimeout(aiTurn,230);
+  }
+}
+
+function aiTurn(){
+  if(gameOver||turn!==WHITE)return;
+  thinking=true;
+  setStatus("<b>AI 正在思考…</b>");
+  render();
+  var my=session;
+  setTimeout(function(){
+    if(my!==session||gameOver)return;
+    var p=aiDecision(board,WHITE,difficulty);
+    if(p<0){thinking=false;endGame(0);return;}
+    place(p,WHITE);
+    thinking=false;
+    if(!gameOver)setStatus("<b>AI：</b>"+coord(p)+"。轮到你了。"+situationHint());
+    render();
+  },20);
+}
+
+function giveHint(){
+  if(gameOver||thinking||turn!==BLACK)return;
+  var p=aiDecision(board,BLACK,"hard");
+  if(p<0){flash("棋盘已经没有空位了。");return;}
+  hintMark=p;hintsUsed++;
+  setStatus("<b>提示 · "+coord(p)+"：</b>"+hintReason(p));
+  render();
+}
+
+function undo(){
+  if(thinking||!moveStack.length){flash("现在没有可以悔的棋。");return;}
+  var steps=0;
+  while(moveStack.length){
+    restore(moveStack.pop());steps++;
+    if(turn===BLACK)break;
+  }
+  $("summary").classList.remove("show");
+  setStatus("已悔 "+steps+" 手，轮到你了。"+situationHint());
+  render();
+}
+
+function endGame(winner){
+  gameOver=true;thinking=false;
+  var bMax=longestRun(board,BLACK),wMax=longestRun(board,WHITE);
+  var result=winner===BLACK?"你（黑）获胜！":winner===WHITE?"AI（白）获胜":"和棋";
+  $("sumResult").textContent=result;
+  $("sumMeta").textContent="棋盘：15×15　结束原因："+(winner?"五子连珠":"棋盘已满或手动结算")+"　难度："+DIFF_NAME[difficulty]+"　提示使用："+hintsUsed+" 次";
+  $("sumMoves").textContent=moveNo;
+  $("sumHints").textContent=hintsUsed;
+  var sec=Math.round((Date.now()-startedAt)/1000);
+  $("sumTime").textContent=Math.floor(sec/60)+":"+("0"+(sec%60)).slice(-2);
+  $("sumFirst").textContent="是";
+  $("sumMaxB").textContent=bMax;$("sumMaxW").textContent=wMax;
+  $("sumThreatB").textContent=threatB;$("sumThreatW").textContent=threatW;
+  $("sumYou").textContent=winner===BLACK?"胜":winner===WHITE?"负":"和";
+  $("sumAi").textContent=winner===WHITE?"胜":winner===BLACK?"负":"和";
+  $("sumKeys").innerHTML=keyEvents.length?keyEvents.slice(-4).map(function(x){return "<li>"+x+"</li>";}).join(""):"<li>这盘没有出现活四或五连。</li>";
+  var advice;
+  if(winner===BLACK)advice="这盘你赢了。注意赢在进攻还是对手失误：下次继续练「活三变活四」，胜率会更稳。";
+  else if(winner===WHITE)advice="这盘 AI 赢了。回看关键节点，多半是某一步让它的三连两头都通了；早点挡活三是关键。";
+  else advice="这盘是和棋。双方都下得很谨慎，可以试试用提示找找自己漏掉的进攻点。";
+  if(hintsUsed>=3)advice+=" 这盘用了 "+hintsUsed+" 次提示，下次可以先自己数一数连子。";
+  $("sumReview").innerHTML="<b>复盘一句：</b>"+advice;
+  $("summary").classList.add("show");
+  setStatus("<b>对局结束：</b>"+result+"。总结已生成在下方。");
+  render();
+  setTimeout(function(){$("summary").scrollIntoView({behavior:"smooth",block:"start"});},120);
+}
+
+function restart(){
+  session++;
+  board=new Int8Array(SIZE);turn=BLACK;hintMark=-1;lastMove=-1;winLine=null;
+  moveNo=0;gameOver=false;thinking=false;hintsUsed=0;
+  moveStack=[];movesLog=[];keyEvents=[];threatB=0;threatW=0;startedAt=Date.now();
+  if(timer){clearTimeout(timer);timer=null;}
+  $("summary").classList.remove("show");
+  setStatus("<b>新的一盘：</b>15×15 棋盘，你执黑先行。"+situationHint());
+  render();
+}
+
+/* ============ 残局实战（复杂中局，下到分胜负） ============ */
+function PZ(x,y){return y*N+x;}
+/* 每个局面双方已下的子；玩家执黑接手，AI 执白。数据由页面规则自我对弈采样，轮到黑走、双方无一步成五点 */
+var PZ_POSITIONS=[
+{b:[84,98,110,111,112,113,128,144,156,160,173],w:[70,83,96,102,109,114,126,127,129,158,176]},
+{b:[38,84,92,98,112,125,126,127,142,155,160,172],w:[63,70,108,111,124,140,141,154,156,157,158,159]},
+{b:[56,83,85,100,101,112,115,116,117,127,129,131,143],w:[68,69,70,86,87,97,99,111,113,118,128,157,174]},
+{b:[50,67,77,79,81,82,83,85,94,99,110,112,127,141],w:[51,57,63,64,65,78,80,84,95,96,97,98,111,113]},
+{b:[78,81,94,107,111,112,121,124,125,129,137,141,153,154,171],w:[93,95,97,108,109,110,122,123,126,138,139,155,161,169,188]},
+{b:[81,84,97,99,112,125,128,141,142,143,156,171,173,183,185,186],w:[66,96,111,113,114,126,127,130,140,144,155,157,158,170,187,201]},
+{b:[12,22,23,24,25,38,41,53,55,69,71,82,84,98,100],w:[21,26,27,39,40,52,54,57,68,70,83,85,99,114,146]},
+{b:[67,82,85,97,99,111,112,125,138,139,143,154,156,169,171,186],w:[52,69,83,95,96,98,110,113,124,127,140,141,152,153,155,170]},
+{b:[41,52,53,65,69,70,71,72,74,81,83,85,96,97,101,116,131],w:[27,37,42,49,54,55,57,67,68,73,82,86,93,100,111,117,146]},
+{b:[95,109,111,113,120,122,125,138,139,140,142,144,152,153,156,166,183],w:[96,97,98,107,110,112,123,124,127,128,137,141,151,154,155,167,168]}
+];
+var PZ_TITLES=["开局对峙","中线争夺","四三试探","边路缠斗","双线拉锯","中盘混战","要点争夺","弃子取势","连环逼迫","终局搏杀"];
+var PZ_DIFF_NAME={easy:"入门",normal:"进阶",hard:"挑战"};
+
+var pzBoard=new Int8Array(SIZE),pzIndex=0,pzDoneFlags=[false,false,false,false,false,false,false,false,false,false];
+var pzSolved=0,pzHints=0,pzMoves=0,pzStarted=Date.now();
+var pzTurn=BLACK,pzGameOver=false,pzThinking=false,pzWinLine=null,pzHintMark=-1,pzLast=-1;
+var pzDiff="normal",pzStack=[],pzTimer=null,pzSession=0;
+function pz$(id){return document.getElementById(id);}
+function pzSetStatus(html){pz$("pzStatus").innerHTML=html;}
+function pzTimeText(){
+  var s=Math.floor((Date.now()-pzStarted)/1000);
+  return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2);
+}
+function pzUpdateStats(){
+  pz$("pzSolved").textContent=pzSolved;
+  pz$("pzMoves").textContent=pzMoves;
+  pz$("pzHints").textContent=pzHints;
+  pz$("pzTime").textContent=pzTimeText();
+}
+function pzRenderLevels(){
+  var h="";
+  for(var i=0;i<PZ_POSITIONS.length;i++){
+    var cls=i===pzIndex?"on":(pzDoneFlags[i]?"done":"");
+    h+='<button class="pz-dot '+cls+'" data-pz="'+i+'" title="第 '+(i+1)+' 关">'+ (pzDoneFlags[i]?"✓":(i+1)) +'</button>';
+  }
+  pz$("pzLevels").innerHTML=h;
+}
+function pzSnapshot(){
+  return {board:new Int8Array(pzBoard),turn:pzTurn,moves:pzMoves,
+    winLine:pzWinLine,last:pzLast,hint:pzHintMark,over:pzGameOver};
+}
+function pzLoad(i){
+  pzSession++;
+  if(pzTimer){clearTimeout(pzTimer);pzTimer=null;}
+  pzIndex=Math.max(0,Math.min(PZ_POSITIONS.length-1,i));
+  var q=PZ_POSITIONS[pzIndex],k;
+  pzBoard=new Int8Array(SIZE);
+  for(k=0;k<q.b.length;k++)pzBoard[q.b[k]]=BLACK;
+  for(k=0;k<q.w.length;k++)pzBoard[q.w[k]]=WHITE;
+  pzTurn=BLACK;pzGameOver=false;pzThinking=false;pzWinLine=null;
+  pzHintMark=-1;pzLast=-1;pzMoves=0;pzStack=[];
+  pz$("pzBadge").textContent="第 "+(pzIndex+1)+" 关 / "+PZ_POSITIONS.length;
+  pz$("pzPhase").textContent=PZ_TITLES[pzIndex]+" · 你执黑先走";
+  pz$("pzGoal").textContent="局面已摆好（双方各 "+q.b.length+" 子），轮到你接手。一直下到有人连成五子。";
+  pz$("pzResult").classList.remove("show","success");
+  pz$("pzFinal").classList.remove("show");
+  pz$("pzNextBtn").disabled=!pzDoneFlags[pzIndex];
+  pzSetStatus("<b>第 "+(pzIndex+1)+" 关 · "+PZ_TITLES[pzIndex]+"：</b>你执黑接手，点交叉点落子。轮到你了。");
+  pzRenderLevels();pzUpdateStats();pzRender();
+}
+function pzHint(){
+  if(pzGameOver||pzThinking||pzTurn!==BLACK)return;
+  var p=aiDecision(pzBoard,BLACK,"hard");
+  if(p<0){pzSetStatus("棋盘已经没有空位了。");return;}
+  pzHintMark=p;pzHints++;
+  var atk=evalPoint(pzBoard,p,BLACK),def=evalPoint(pzBoard,p,WHITE);
+  var why=atk>=100000?"这一手直接连成五子，立刻获胜。":def>=100000?"不挡这里，AI 下一手就五连了。":atk>=10000?"这手能做出活四，两头都能成五。":def>=10000?"AI 想在这里做活四，先堵住关键。":atk>=1200?"形成一个两头畅通的三连。":def>=1200?"挡住 AI 的活三，别让它长起来。":"靠近自己的棋子落子，慢慢把线连起来。";
+  pzSetStatus("<b>提示 · "+coord(p)+"：</b>"+why);
+  pzUpdateStats();pzRender();
+}
+function pzPlace(p,color){
+  pzBoard[p]=color;pzMoves++;pzLast=p;pzHintMark=-1;
+  var win=findWin(pzBoard,p,color);
+  if(win){pzWinLine=win;pzRender();pzFinish(color);return true;}
+  if(pzMoves>=60){ // 攻防僵持时按最长连子结算，保证一定分出结果
+    var verdict=run_score();
+    pzFinish(verdict);return true;
+  }
+  pzTurn=3-color;
+  return false;
+}
+function run_score(){
+  // 残局上限结算：累加双方每个棋子的四个方向形状分，分高者胜
+  var sb=0,sw=0,tmp=board,board=pzBoard;
+  try{
+    for(var p=0;p<SIZE;p++){
+      if(pzBoard[p]===BLACK){
+        for(var d=0;d<DIRS.length;d++){var info=lineCount(pzBoard,p,BLACK,DIRS[d][0],DIRS[d][1]);sb+=patternScore(info.len,info.open);}
+      }else if(pzBoard[p]===WHITE){
+        for(var d2=0;d2<DIRS.length;d2++){var info2=lineCount(pzBoard,p,WHITE,DIRS[d2][0],DIRS[d2][1]);sw+=patternScore(info2.len,info2.open);}
+      }
+    }
+  }finally{board=tmp;}
+  return sb===sw?0:(sb>sw?BLACK:WHITE);
+}
+function pzPlay(p){
+  if(pzGameOver||pzThinking||pzTurn!==BLACK)return;
+  if(pzBoard[p]!==EMPTY){pzSetStatus("这里已经有棋子了，换一个空交叉点。");return;}
+  pzStack.push(pzSnapshot());
+  if(pzPlace(p,BLACK))return;
+  pz$("pzMoves").textContent=pzMoves;
+  pzSetStatus("<b>你：</b>"+coord(p)+"。AI 正在思考…");
+  pzThinking=true;pzRender();
+  var my=pzSession;
+  pzTimer=setTimeout(function(){
+    if(my!==pzSession||pzGameOver)return;
+    var mp=aiDecision(pzBoard,WHITE,pzDiff);
+    if(mp<0){pzThinking=false;pzFinish(0);return;}
+    if(pzPlace(mp,WHITE)){pzThinking=false;return;}
+    pzThinking=false;
+    pz$("pzMoves").textContent=pzMoves;
+    pzSetStatus("<b>AI：</b>"+coord(mp)+"。轮到你了。");
+    pzRender();
+  },230);
+}
+function pzUndo(){
+  if(pzThinking||!pzStack.length){pzSetStatus("现在没有可以悔的棋。");return;}
+  var steps=0;
+  while(pzStack.length){
+    var snap=pzStack.pop();
+    pzBoard=new Int8Array(snap.board);pzTurn=snap.turn;pzMoves=snap.moves;
+    pzWinLine=snap.winLine;pzLast=snap.last;pzHintMark=snap.hint;pzGameOver=snap.over;
+    steps++;
+    if(pzTurn===BLACK)break;
+  }
+  pz$("pzResult").classList.remove("show");
+  pz$("pzMoves").textContent=pzMoves;
+  pzSetStatus("已悔 "+steps+" 手，轮到你了。");
+  pzRender();
+}
+function pzFinish(winner){
+  pzGameOver=true;pzThinking=false;
+  if(pzTimer){clearTimeout(pzTimer);pzTimer=null;}
+  var won=winner===BLACK;
+  var byFive=!!pzWinLine;
+  if(won&&!pzDoneFlags[pzIndex]){pzDoneFlags[pzIndex]=true;pzSolved++;}
+  var title=won?(byFive?"五连！赢下 AI":"局面占优，赢下 AI"):(winner===WHITE?(byFive?"AI 连成五子":"AI 局面占优"):"和棋");
+  pz$("pzResultTitle").textContent=title;
+  pz$("pzResultText").textContent=won
+    ? (byFive?"你在第 "+pzMoves+" 手连成五子，":"经过 "+pzMoves+" 手经营，你局面占优，")+"赢下这一关。点「下一关」继续挑战更复杂的局面。"
+    : (winner===WHITE?(byFive?"AI 先连成了五子。":"经局面评估 AI 占优。")+"这关没过，可以「悔棋」挽回，或「重玩本关」再来。":"双方势均力敌，这关算和，可以重玩。");
+  pz$("pzResult").classList.add("show");
+  pz$("pzResult").classList.toggle("success",won);
+  pz$("pzNextBtn").disabled=!pzDoneFlags[pzIndex];
+  pzSetStatus("<b>本关结束：</b>"+(won?"你赢了，过关！":(winner===WHITE?"AI 赢了，再接再厉。":"和棋。"))+"　点「下一关」或「重玩本关」。");
+  if(pzIndex===PZ_POSITIONS.length-1)pzShowFinal();
+  pzRenderLevels();pzUpdateStats();
+}
+function pzShowFinal(){
+  pz$("pzFinalTitle").textContent=pzSolved===PZ_POSITIONS.length?"十关全部拿下！":"残局挑战结束";
+  pz$("pzFinalMeta").textContent="过关 "+pzSolved+" / "+PZ_POSITIONS.length+"　提示 "+pzHints+" 次　用时 "+pzTimeText();
+  var h="";
+  for(var i=0;i<PZ_POSITIONS.length;i++){
+    h+="第 "+(i+1)+" 关 "+PZ_TITLES[i]+"："+(pzDoneFlags[i]?"✓ 通过":"○ 未通过")+"<br>";
+  }
+  pz$("pzFinalList").innerHTML=h;
+  var advice=pzSolved===PZ_POSITIONS.length
+    ? "十关复杂中局全部赢下，说明你已经在乱战里也能先找成五、再堵对手的四连了。可以回到「对局」从头下，试试把这套判断用在开局。"
+    : "没全过也没关系，点圆点回到没过的关卡再下。复杂局面的关键是：先看清自己能不能立刻成五，再看对手有没有四连或活三，优先处理最急的那一处。";
+  if(pzHints===0)advice+=" 而且你一次提示都没用，很棒！";
+  pz$("pzFinalReview").innerHTML="<b>复盘一句：</b>"+advice;
+  pz$("pzFinal").classList.add("show");
+}
+function pzNext(){
+  if(!pzDoneFlags[pzIndex])return;
+  if(pzIndex<PZ_POSITIONS.length-1)pzLoad(pzIndex+1);
+  else pzShowFinal();
+}
+function pzRestart(){
+  pzDoneFlags=[false,false,false,false,false,false,false,false,false,false];
+  pzSolved=0;pzHints=0;pzStarted=Date.now();
+  pzLoad(0);
+}
+function pzRender(){
+  var cv=pz$("pzBoard"),box=cv.parentElement;
+  var width=Math.max(280,Math.min(box.clientWidth||640,640));
+  var dpr=window.devicePixelRatio||1;
+  cv.style.width=width+"px";cv.style.height=width+"px";
+  cv.width=Math.round(width*dpr);cv.height=Math.round(width*dpr);
+  var g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);
+  var pad=width*0.07,step=(width-2*pad)/(N-1);
+  var wood=g.createLinearGradient(0,0,width,width);
+  wood.addColorStop(0,"#fbf5e6");wood.addColorStop(.5,"#f7eed9");wood.addColorStop(1,"#f2e7cd");
+  g.fillStyle=wood;g.fillRect(0,0,width,width);
+  g.strokeStyle="rgba(150,130,90,.06)";g.lineWidth=1;
+  for(var gr=1;gr<10;gr++){g.beginPath();g.moveTo(0,width*gr/10);g.lineTo(width,width*gr/10);g.stroke();}
+  g.strokeStyle="#9a8763";g.lineWidth=1;
+  for(var i=0;i<N;i++){
+    g.beginPath();g.moveTo(pad,pad+i*step);g.lineTo(pad+(N-1)*step,pad+i*step);g.stroke();
+    g.beginPath();g.moveTo(pad+i*step,pad);g.lineTo(pad+i*step,pad+(N-1)*step);g.stroke();
+  }
+  g.fillStyle="#7d6a4b";
+  for(var st=0;st<STAR.length;st++){
+    var sx=STAR[st]%N,sy=(STAR[st]/N)|0;
+    g.beginPath();g.arc(pad+sx*step,pad+sy*step,Math.max(2.4,width*0.0065),0,7);g.fill();
+  }
+  g.fillStyle="#8a7755";g.font=Math.max(9,Math.round(width*0.021))+"px sans-serif";
+  g.textAlign="center";g.textBaseline="middle";
+  for(var c=0;c<N;c++){
+    g.fillText(LETTERS.charAt(c),pad+c*step,pad-step*0.55);
+    g.fillText(String(c+1),pad-step*0.55,pad+c*step);
+  }
+  if(pzWinLine&&pzWinLine.length){
+    g.save();g.strokeStyle="rgba(104,169,138,.9)";g.lineWidth=Math.max(3,step*0.16);
+    g.lineCap="round";g.beginPath();
+    for(var w=0;w<pzWinLine.length;w++){
+      var wx=pad+(pzWinLine[w]%N)*step,wy=pad+((pzWinLine[w]/N)|0)*step;
+      if(w===0)g.moveTo(wx,wy);else g.lineTo(wx,wy);
+    }
+    g.stroke();g.restore();
+  }
+  for(var p=0;p<SIZE;p++){
+    if(pzBoard[p]===EMPTY)continue;
+    var x=p%N,y=(p/N)|0,cx=pad+x*step,cy=pad+y*step,r=step*0.45;
+    g.save();
+    g.shadowColor="rgba(30,20,8,.3)";g.shadowBlur=r*0.45;g.shadowOffsetY=r*0.16;
+    g.beginPath();g.arc(cx,cy,r,0,7);
+    var sg=g.createRadialGradient(cx-r*0.35,cy-r*0.4,r*0.1,cx,cy,r*1.1);
+    if(pzBoard[p]===BLACK){sg.addColorStop(0,"#586860");sg.addColorStop(1,"#26352c");}
+    else{sg.addColorStop(0,"#ffffff");sg.addColorStop(1,"#e4eae3");}
+    g.fillStyle=sg;g.fill();g.restore();
+    g.lineWidth=1;g.strokeStyle=pzBoard[p]===BLACK?"#1d2b23":"#c7d0c6";g.stroke();
+  }
+  if(pzLast>=0){
+    var lx=pzLast%N,ly=(pzLast/N)|0;
+    g.beginPath();g.arc(pad+lx*step,pad+ly*step,step*0.15,0,7);
+    g.fillStyle=pzBoard[pzLast]===BLACK?"#fff":"#3f7d62";g.fill();
+  }
+  if(pzHintMark>=0){
+    var hx=pzHintMark%N,hy=(pzHintMark/N)|0;
+    g.beginPath();g.arc(pad+hx*step,pad+hy*step,step*0.36,0,7);
+    g.setLineDash([4,3]);g.lineWidth=2.2;g.strokeStyle="#2f6fed";g.stroke();g.setLineDash([]);
+  }
+}
+
+/* ============ 绘制 ============ */
+function render(){
+  var box=$("boardBox"),cv=$("board");
+  var width=Math.max(280,Math.min(box.clientWidth||640,640));
+  var dpr=window.devicePixelRatio||1;
+  cv.style.width=width+"px";cv.style.height=width+"px";
+  cv.width=Math.round(width*dpr);cv.height=Math.round(width*dpr);
+  var g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);
+  var pad=width*0.07,step=(width-2*pad)/(N-1);
+  var wood=g.createLinearGradient(0,0,width,width);
+  wood.addColorStop(0,"#fbf5e6");wood.addColorStop(.5,"#f7eed9");wood.addColorStop(1,"#f2e7cd");
+  g.fillStyle=wood;g.fillRect(0,0,width,width);
+  g.strokeStyle="rgba(150,130,90,.06)";g.lineWidth=1;
+  for(var gr=1;gr<10;gr++){g.beginPath();g.moveTo(0,width*gr/10);g.lineTo(width,width*gr/10);g.stroke();}
+  g.strokeStyle="#9a8763";g.lineWidth=1;
+  for(var i=0;i<N;i++){
+    g.beginPath();g.moveTo(pad,pad+i*step);g.lineTo(pad+(N-1)*step,pad+i*step);g.stroke();
+    g.beginPath();g.moveTo(pad+i*step,pad);g.lineTo(pad+i*step,pad+(N-1)*step);g.stroke();
+  }
+  g.fillStyle="#7d6a4b";
+  for(var s=0;s<STAR.length;s++){
+    var sx=STAR[s]%N,sy=(STAR[s]/N)|0;
+    g.beginPath();g.arc(pad+sx*step,pad+sy*step,Math.max(2.4,width*0.0065),0,7);g.fill();
+  }
+  g.fillStyle="#8a7755";g.font=Math.max(9,Math.round(width*0.021))+"px sans-serif";
+  g.textAlign="center";g.textBaseline="middle";
+  for(var c=0;c<N;c++){
+    g.fillText(LETTERS.charAt(c),pad+c*step,pad-step*0.55);
+    g.fillText(String(c+1),pad-step*0.55,pad+c*step);
+  }
+  if(winLine&&winLine.length){
+    g.save();g.strokeStyle="rgba(104,169,138,.85)";g.lineWidth=Math.max(3,step*0.16);
+    g.lineCap="round";g.beginPath();
+    for(var w=0;w<winLine.length;w++){
+      var wx=pad+(winLine[w]%N)*step,wy=pad+((winLine[w]/N)|0)*step;
+      if(w===0)g.moveTo(wx,wy);else g.lineTo(wx,wy);
+    }
+    g.stroke();g.restore();
+  }
+  for(var p=0;p<SIZE;p++){
+    if(board[p]===EMPTY)continue;
+    var x=p%N,y=(p/N)|0,cx=pad+x*step,cy=pad+y*step,r=step*0.45;
+    g.save();
+    g.shadowColor="rgba(30,20,8,.3)";g.shadowBlur=r*0.45;g.shadowOffsetY=r*0.16;
+    g.beginPath();g.arc(cx,cy,r,0,7);
+    var sg=g.createRadialGradient(cx-r*0.35,cy-r*0.4,r*0.1,cx,cy,r*1.1);
+    if(board[p]===BLACK){sg.addColorStop(0,"#586860");sg.addColorStop(1,"#26352c");}
+    else{sg.addColorStop(0,"#ffffff");sg.addColorStop(1,"#e4eae3");}
+    g.fillStyle=sg;g.fill();
+    g.restore();
+    g.lineWidth=1;g.strokeStyle=board[p]===BLACK?"#1d2b23":"#c7d0c6";g.stroke();
+  }
+  if(lastMove>=0){
+    var lx=lastMove%N,ly=(lastMove/N)|0;
+    g.beginPath();g.arc(pad+lx*step,pad+ly*step,step*0.15,0,7);
+    g.fillStyle=board[lastMove]===BLACK?"#fff":"#3f7d62";g.fill();
+  }
+  if(hintMark>=0){
+    var hx=hintMark%N,hy=(hintMark/N)|0;
+    g.beginPath();g.arc(pad+hx*step,pad+hy*step,step*0.36,0,7);
+    g.setLineDash([4,3]);g.lineWidth=2.2;g.strokeStyle="#2f6fed";g.stroke();g.setLineDash([]);
+  }
+  $("mMoves").textContent=moveNo;
+  $("mHints").textContent=hintsUsed;
+  $("mMaxB").textContent=longestRun(board,BLACK);
+  $("mMaxW").textContent=longestRun(board,WHITE);
+  if(movesLog.length){
+    var html="";
+    for(var k=0;k<movesLog.length;k++){
+      var m=movesLog[k];
+      html+="<div>"+("0"+m.no).slice(-2)+". <span>"+m.who+"</span> "+m.label+"</div>";
+    }
+    $("moves").innerHTML=html;
+    $("moves").scrollTop=$("moves").scrollHeight;
+  }
+  var busy=thinking||turn!==BLACK||gameOver;
+  $("hintBtn").disabled=busy;
+  $("undoBtn").disabled=thinking||!moveStack.length;
+  $("endBtn").disabled=thinking;
+}
+
+/* ============ 事件绑定 ============ */
+(function(){
+  var cv=$("board");
+  cv.addEventListener("click",function(e){
+    var r=cv.getBoundingClientRect();
+    var pad=r.width*0.07,step=(r.width-2*pad)/(N-1);
+    var x=Math.round((e.clientX-r.left-pad)/step);
+    var y=Math.round((e.clientY-r.top-pad)/step);
+    if(x<0||x>=N||y<0||y>=N)return;
+    playHuman(y*N+x);
+  });
+  $("hintBtn").addEventListener("click",giveHint);
+  $("undoBtn").addEventListener("click",undo);
+  $("endBtn").addEventListener("click",function(){
+    if(gameOver)return;
+    endGame(0);
+  });
+  $("restartBtn").addEventListener("click",restart);
+  $("againBtn").addEventListener("click",function(){restart();$("game").scrollIntoView({behavior:"smooth",block:"start"});});
+  $("toTopBtn").addEventListener("click",function(){$("board").scrollIntoView({behavior:"smooth",block:"center"});});
+  var btns=document.querySelectorAll("[data-diff]");
+  for(var i=0;i<btns.length;i++){
+    (function(b){
+      b.addEventListener("click",function(){
+        difficulty=b.getAttribute("data-diff");
+        for(var k=0;k<btns.length;k++)btns[k].classList.toggle("on",btns[k]===b);
+        $("diffDesc").textContent=DIFF_DESC[difficulty];
+        setStatus("难度已切换为<b>"+DIFF_NAME[difficulty]+"</b>，下一手起生效。"+situationHint());
+      });
+    })(btns[i]);
+  }
+  var pzdb=document.querySelectorAll("[data-pzdiff]");
+  for(var pd=0;pd<pzdb.length;pd++){
+    (function(btn){
+      btn.addEventListener("click",function(){
+        pzDiff=btn.getAttribute("data-pzdiff");
+        for(var k=0;k<pzdb.length;k++)pzdb[k].classList.toggle("on",pzdb[k]===btn);
+        pzSetStatus("<b>残局难度：</b>"+PZ_DIFF_NAME[pzDiff]+"，从下一手起生效。");
+      });
+    })(pzdb[pd]);
+  }
+  var pcv=$("pzBoard");
+  pcv.addEventListener("click",function(e){
+    var r=pcv.getBoundingClientRect();
+    var pad=r.width*0.07,step=(r.width-2*pad)/(N-1);
+    var x=Math.round((e.clientX-r.left-pad)/step);
+    var y=Math.round((e.clientY-r.top-pad)/step);
+    if(x<0||x>=N||y<0||y>=N)return;
+    pzPlay(y*N+x);
+  });
+  $("pzHintBtn").addEventListener("click",pzHint);
+  $("pzUndoBtn").addEventListener("click",pzUndo);
+  $("pzRetryBtn").addEventListener("click",function(){pzLoad(pzIndex);});
+  $("pzNextBtn").addEventListener("click",pzNext);
+  $("pzRestartBtn").addEventListener("click",pzRestart);
+  $("pzLevels").addEventListener("click",function(e){
+    var b=e.target&&e.target.closest?e.target.closest("button[data-pz]"):null;
+    if(b)pzLoad(parseInt(b.getAttribute("data-pz"),10));
+  });
+  var rt=null;
+  window.addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(function(){render();pzRender();},150);});
+})();
+
+(function(){
+  var btns=document.querySelectorAll("[data-mode]");
+  function setMode(m){
+    document.body.className=document.body.className.replace(/\bmode-(game|puzzle)\b/g,"");
+    document.body.classList.add("mode-"+m);
+    for(var i=0;i<btns.length;i++)btns[i].classList.toggle("on",btns[i].getAttribute("data-mode")===m);
+  }
+  for(var i=0;i<btns.length;i++){
+    (function(b){b.addEventListener("click",function(){setMode(b.getAttribute("data-mode"));});})(btns[i]);
+  }
+})();
+
+restart();
+pzLoad(0);
+setInterval(pzUpdateStats,1000);
+</script>
+<script>
+/* 线上分享链接带有访问凭证时，让站内文件链接沿用，避免子页面打不开；本地打开时不做任何改动 */
+(function () {
+  var q = location.search;
+  if (!q) return;
+  Array.prototype.forEach.call(document.querySelectorAll('a[href]'), function (a) {
+    var h = a.getAttribute('href');
+    if (!h || h.charAt(0) === '#' || /^(https?:|mailto:)/i.test(h) || h.indexOf('?') !== -1) return;
+    if (/\.(html|py)$/i.test(h)) a.setAttribute('href', h + q);
+  });
+})();
+</script>
+</body>
+</html>

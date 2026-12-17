@@ -5,130 +5,103 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>于舒瑄 · 我用AI做了什么</title>
 <style>
-/* 想换颜色，改这里 */
-:root {
-  --blue: #2f6fed;
-  --blue-light: #eaf1ff;
-  --text: #1f2733;
-  --gray: #5b6472;
+:root{
+  --green:#68a98a; --green-deep:#3f7d62; --mint:#eaf5ed; --cream:#fffaf1;
+  --peach:#e9a06b; --text:#30453a; --gray:#77877c; --line:#dfe9df;
 }
-* { margin: 0; padding: 0; box-sizing: border-box; }
-body {
-  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
-  color: var(--text);
-  line-height: 1.8;
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+  color:var(--text);line-height:1.85;background:var(--cream);
+  background-image:radial-gradient(760px 380px at 12% -5%,#e6f4ea 0%,rgba(230,244,234,0) 72%),
+                   radial-gradient(620px 320px at 92% 8%,#fff0df 0%,rgba(255,240,223,0) 70%);
 }
-@keyframes fade {
-  from { opacity: 0; transform: translateY(14px); }
-  to   { opacity: 1; transform: none; }
-}
-.box { max-width: 700px; margin: 0 auto; padding: 0 20px; }
+a{color:inherit}
+@keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.box{max-width:720px;margin:0 auto;padding:0 20px}
 
-/* ===== 头部：名字 + 一句话（已去掉头像）===== */
-header {
-  background: linear-gradient(180deg, var(--blue-light), #fff);
-  text-align: center;
-  padding: 56px 20px 40px;
-  animation: fade .8s ease both;
-}
-.name { font-size: 1.9rem; letter-spacing: 2px; }
-.tagline { margin-top: 8px; color: var(--gray); font-size: .98rem; }
+/* 头部 */
+header{position:relative;text-align:center;padding:64px 20px 44px;animation:fade .8s ease both}
+header::after{content:"";position:absolute;left:50%;bottom:0;width:58px;height:3px;border-radius:3px;
+  background:linear-gradient(90deg,var(--green),var(--peach));transform:translateX(-50%)}
+.name{position:relative;z-index:1;font-size:2rem;letter-spacing:3px;color:var(--green-deep);font-weight:700}
+.tagline{position:relative;z-index:1;margin-top:10px;color:var(--gray);font-size:.98rem;letter-spacing:.5px}
 
-/* ===== 重点板块：我用AI做了什么 ===== */
-main { padding: 44px 0 52px; animation: fade .8s ease .15s both; }
-.title {
-  font-size: 1.3rem; margin-bottom: 8px;
-  padding-left: 12px; border-left: 4px solid var(--blue);
-}
-.intro { color: var(--gray); font-size: .95rem; margin-bottom: 20px; }
-.ai-list { display: grid; gap: 14px; }
-.ai-item {
-  background: var(--blue-light);
-  border-radius: 12px;
-  padding: 14px 18px;
-  transition: all .3s;
-}
-.ai-item:hover {
-  transform: translateY(-3px);
-  background: #fff;
-  box-shadow: 0 8px 20px rgba(31,79,189,.12);
-}
-.ai-item b { color: var(--blue); margin-right: 8px; }
-.ai-item p { color: var(--gray); font-size: .95rem; }
+/* 轻装饰 */
+.deco{position:absolute;pointer-events:none;z-index:0}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.leaf{width:36px;height:19px;border:1.5px solid rgba(104,169,138,.38);border-radius:100% 0 100% 0;animation:float 7s ease-in-out infinite}
+.leaf::after{content:"";position:absolute;left:8px;top:9px;width:21px;height:1px;background:rgba(104,169,138,.32);transform:rotate(-18deg)}
+.leaf-a{left:7%;top:52px;transform:rotate(-28deg)}
+.leaf-b{right:9%;top:96px;transform:rotate(152deg);animation-delay:1.4s}
+.dots{width:72px;height:72px;background-image:radial-gradient(rgba(233,160,107,.42) 1.6px,transparent 1.6px);background-size:13px 13px;opacity:.7}
+.dots-a{right:15%;top:34px}
+.dots-b{left:9%;bottom:24px;opacity:.45}
+.ring{width:150px;height:150px;border:1px dashed rgba(104,169,138,.28);border-radius:50%;right:-26px;bottom:-58px}
 
-/* ===== 课程作业板块 ===== */
-.hw-title { margin-top: 40px; }
-.hw-card {
-  display: block;
-  background: #fff;
-  border: 1px solid #d9e5ff;
-  border-left: 4px solid var(--blue);
-  border-radius: 12px;
-  padding: 18px 20px;
-  text-decoration: none;
-  transition: all .3s;
-}
-.hw-card:hover {
-  transform: translateY(-3px);
-  background: var(--blue-light);
-  box-shadow: 0 8px 20px rgba(31,79,189,.12);
-}
-.hw-tag {
-  display: inline-block;
-  color: var(--blue);
-  font-size: .82rem;
-  letter-spacing: 1px;
-  margin-bottom: 6px;
-}
-.hw-card b { display: block; color: var(--text); font-size: 1.05rem; }
-.hw-card p { color: var(--gray); font-size: .93rem; margin-top: 6px; }
-.hw-go { display: inline-block; color: var(--blue); font-size: .88rem; margin-top: 10px; }
+/* 主体 */
+main{padding:44px 0 56px;animation:fade .8s ease .12s both}
+.title{font-size:1.28rem;margin-bottom:14px;padding-left:14px;border-left:4px solid var(--green);
+  color:var(--green-deep);line-height:1.5}
+.intro{color:var(--gray);font-size:.95rem;margin-bottom:22px}
+.ai-list{display:grid;gap:14px}
+.ai-item{background:linear-gradient(135deg,#fff 0%,#f4faf5 100%);border:1px solid var(--line);
+  border-radius:16px;padding:16px 20px;box-shadow:0 6px 18px rgba(78,138,105,.06);transition:all .3s}
+.ai-item:hover{transform:translateY(-3px);background:#fff;box-shadow:0 12px 26px rgba(78,138,105,.12)}
+.ai-item b{display:inline-block;color:var(--green-deep);background:var(--mint);border-radius:8px;
+  padding:1px 9px;margin-right:6px;font-weight:650}
+.ai-item p{color:var(--gray);font-size:.95rem}
 
-/* ===== 感受板块 ===== */
-.feel-title { margin-top: 40px; }
-.feel-item {
-  background: #fff;
-  border: 1px solid #e6ebf5;
-  border-left: 4px solid var(--blue);
-  border-radius: 10px;
-  padding: 12px 16px;
-  margin-bottom: 12px;
-  transition: all .3s;
-}
-.feel-item:hover {
-  transform: translateX(4px);
-  box-shadow: 0 6px 16px rgba(31,79,189,.1);
-}
-.feel-item b { color: var(--blue); margin-right: 6px; }
-.feel-item p { color: var(--gray); font-size: .95rem; }
+/* 作业与实验卡片 */
+.hw-title{margin-top:44px}
+.hw-card{display:block;background:#fff;border:1px solid var(--line);border-left:4px solid var(--green);
+  border-radius:18px;padding:22px 24px;text-decoration:none;box-shadow:0 6px 20px rgba(78,138,105,.07);
+  transition:all .3s}
+.hw-card:hover{transform:translateY(-4px);background:linear-gradient(135deg,#fff,#f4faf5);
+  box-shadow:0 14px 30px rgba(78,138,105,.14)}
+.hw-card.alt{border-left-color:var(--peach)}
+.hw-card.alt:hover{background:linear-gradient(135deg,#fff,#fff7ed);box-shadow:0 14px 30px rgba(233,160,107,.16)}
+.hw-tag{display:inline-block;color:#b9793f;background:#fff4e8;border-radius:20px;padding:3px 12px;
+  font-size:.78rem;letter-spacing:.6px;margin-bottom:8px}
+.hw-card b{display:block;color:var(--text);font-size:1.08rem;margin-bottom:4px}
+.hw-card p{color:var(--gray);font-size:.93rem}
+.hw-go{display:inline-block;color:var(--green-deep);font-size:.88rem;margin-top:12px;font-weight:600}
 
-/* ===== 底部：联系方式 ===== */
-footer {
-  background: var(--blue-light);
-  text-align: center;
-  padding: 32px 20px;
-  animation: fade .8s ease .3s both;
-}
-/* ① 改你的邮箱和 GitHub */
-.contact a {
-  color: var(--text); text-decoration: none;
-  margin: 0 12px;
-  transition: color .3s;
-}
-.contact a:hover { color: var(--blue); }
-.footer-note { margin-top: 10px; font-size: .85rem; color: var(--gray); }
+/* 感受 */
+.feel-title{margin-top:44px}
+.feel-item{background:#fff;border:1px solid var(--line);border-left:4px solid var(--peach);
+  border-radius:14px;padding:14px 18px;margin-bottom:12px;box-shadow:0 4px 14px rgba(78,138,105,.05);
+  transition:all .3s}
+.feel-item:hover{transform:translateX(4px);box-shadow:0 8px 20px rgba(78,138,105,.1)}
+.feel-item b{color:var(--green-deep);margin-right:6px}
+.feel-item p{color:var(--gray);font-size:.95rem}
 
-/* 手机适配 */
-@media (max-width: 560px) {
-  header { padding: 40px 16px 30px; }
-  .name { font-size: 1.6rem; }
-  main { padding: 34px 0 40px; }
+/* 底部 */
+footer{background:linear-gradient(180deg,var(--mint),#f7fbf5);text-align:center;padding:36px 20px;
+  animation:fade .8s ease .3s both;border-top:1px solid var(--line)}
+.contact{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 24px}
+.contact a{color:var(--text);text-decoration:none;padding:6px 14px;border-radius:20px;
+  background:rgba(255,255,255,.75);transition:all .25s}
+.contact a:hover{color:var(--green-deep);background:#fff;transform:translateY(-2px)}
+.footer-note{margin-top:14px;font-size:.85rem;color:var(--gray)}
+
+@media(max-width:560px){
+  .deco{display:none}
+  header{padding:44px 16px 34px}
+  .name{font-size:1.7rem}
+  main{padding:34px 0 42px}
+  .hw-card{padding:18px}
 }
 </style>
 </head>
 <body>
 
 <header>
+  <span class="deco leaf leaf-a"></span>
+  <span class="deco leaf leaf-b"></span>
+  <span class="deco dots dots-a"></span>
+  <span class="deco dots dots-b"></span>
+  <span class="deco ring"></span>
   <h1 class="name">于舒瑄</h1>
   <p class="tagline">学生 × AI：认真学，踏实用</p>
 </header>
@@ -176,11 +149,11 @@ footer {
 
     <!-- ============ AI 小实验 ============ -->
     <h2 class="title hw-title">AI 小实验</h2>
-    <a class="hw-card" href="Go.html">
-      <span class="hw-tag">人机对弈 · 浏览器里的小棋室</span>
-      <b>和 AI 下一盘围棋</b>
-      <p>9 路棋盘，你执黑、AI 执白。可选入门、进阶、挑战三档难度；下棋途中会有一点点提示，下完一盘还有胜负明细和复盘。</p>
-      <span class="hw-go">去下一盘 →</span>
+    <a class="hw-card" href="Games.html">
+      <span class="hw-tag">棋类合集 · 一个页面，两块棋盘</span>
+      <b>棋类小屋：围棋 + 五子棋 + 娱乐玩法</b>
+      <p>围棋和五子棋收在同一个页面里，只留两个选项；进去后再选「对局」或「残局」，还能切到娱乐玩法：吃子围棋练气和打吃，卡牌技能五子棋用撤销、封锁、翻转道具卡。难度已经放在棋盘前面。五子棋和围棋各有 10 关复杂中局残局，棋子多、攻防纠缠，从局面一直下到分出胜负，各玩法进度互不干扰。</p>
+      <span class="hw-go">进入棋类小屋 →</span>
     </a>
 
     <!-- ============ 我用 AI 的感受 ============ -->
